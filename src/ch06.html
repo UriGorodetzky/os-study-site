@@ -1,0 +1,62 @@
+<!-- id: swap | nav: Swapping | title: Swapping, page faults ומדיניות החלפה -->
+<p class="src">עמ' 55–63</p>
+<p><b>הניסוי loop.c:</b> לולאה שעוברת 1000 פעמים על מערך. כש-<code>mytype=int</code>, הגדלת len פי 10 מגדילה את הזמן פי 10. כש-<code>mytype=int[100]</code>, הזמן מ-len=10⁴ עד 10⁶ קפץ מ-18 ל-686 ואז ל-9449, הרבה יותר מפי 10 בכל שלב. הסיבה: המערך כבר לא נכנס ב-TLB או ב-RAM, ומדיניות ההחלפה, שדומה ל-LRU, מפנה בכל פעם בדיוק את הדף שיידרש הכי מוקדם. הפירוט בהמשך הפרק.</p>
+
+<h3>היררכיית הזיכרון ו-swap</h3>
+<p>ככל שעולים בהיררכיה הזיכרון מהיר ויקר יותר, וככל שיורדים הוא גדול וזול יותר: Registers → Cache → RAM → דיסק/SSD. אזור בדיסק שנקרא <b>swap space</b> מחזיק את הדפים של התהליכים, וה-RAM משמש כ<b>מטמון</b> שלו. הביט <b>Present</b> ב-PTE אומר איפה הדף נמצא כרגע: ב-RAM (1) או רק בדיסק (0).</p>
+
+<h3>מה קורה בגישה לזיכרון</h3>
+<ol class="steps">
+<li>התהליך ניגש לכתובת וירטואלית, וה-MMU בודק את ה-<b>TLB</b>. אם יש hit, הכתובת מתורגמת והגישה מתבצעת.</li>
+<li>אם יש miss, ה-MMU עובר על טבלת הדפים. ב-TLB נשמרים רק תרגומים של דפים עם present=1.</li>
+<li>אם present=1: מעדכנים את ה-TLB ומנסים שוב.</li>
+<li>אם present=0: נוצר <b>page fault</b>, כלומר trap ל-kernel. התהליך עובר למצב <b>Blocked</b>.</li>
+<li>אם אין מסגרת פנויה, מערכת ההפעלה מפנה דף (<b>page out</b>, ואם הוא dirty גם כותבת אותו לדיסק). אחר כך היא קוראת את הדף המבוקש מה-swap (<b>page in</b>).</li>
+<li>מעדכנים את ה-PTE (present=1 ו-PFN) ואת ה-TLB, והתהליך מבצע שוב את אותה הפקודה (<b>retry</b>).</li>
+</ol>
+<div class="trap">page fault הוא אירוע <b>איטי מאוד</b>, כי הוא כולל גישה לדיסק. זו אחת הסיבות שאי אפשר להניח שום דבר על הקצב היחסי של תהליכים: שני תהליכים זהים יכולים לרוץ במהירות שונה לגמרי.</div>
+<p><b>Swap daemon</b> הוא תהליך רקע בעדיפות נמוכה שדואג שתמיד יהיו מסגרות פנויות. כשמספר המסגרות הפנויות יורד מתחת ל-<b>low watermark</b>, הוא מתחיל לפנות דפים, וממשיך עד שהמספר מגיע ל-<b>high watermark</b>.</p>
+
+<h3>מדיניות החלפה: איזה דף לפנות</h3>
+<p>נשווה את האלגוריתמים על רצף הגישות <code>0 1 2 0 1 3 0 3 1 2 1</code> עם מטמון של 3 דפים. 3 הגישות הראשונות הן תמיד <b>cold misses</b>, כי המטמון מתחיל ריק.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>אלגוריתם</th><th>את מי מפנים</th><th>hits</th><th>hit rate</th><th>בלי cold start</th></tr></thead><tbody>
+<tr><td><b>OPT</b></td><td>את הדף שהגישה <b>הבאה</b> אליו רחוקה ביותר בעתיד</td><td>6</td><td>54.5%</td><td>85.7%</td></tr>
+<tr><td><b>FIFO</b></td><td>את הדף שנכנס ראשון</td><td>4</td><td>36.4%</td><td>57.1%</td></tr>
+<tr><td><b>LRU</b></td><td>את הדף שהשתמשו בו לפני הכי הרבה זמן</td><td>6</td><td>54.5%</td><td>85.7%</td></tr>
+<tr><td>LFU</td><td>את הדף שהשתמשו בו הכי מעט פעמים</td><td colspan="3">מסתמך על היסטוריה, כמו LRU</td></tr>
+<tr><td>Random</td><td>דף אקראי</td><td colspan="3">תלוי במזל</td></tr>
+</tbody></table></div>
+<details class="q"><summary>הסימולציה המלאה של FIFO</summary><div class="ans"><p class="src">בשקף הטבלה של FIFO הועתקה בטעות מהטבלה של OPT. זו הסימולציה הנכונה.</p>
+<div class="scroll"><table><thead><tr><th>גישה</th><th>תוצאה</th><th>מפנים</th><th>תור (מהישן לחדש)</th></tr></thead><tbody>
+<tr><td>0</td><td>miss</td><td></td><td>0</td></tr><tr><td>1</td><td>miss</td><td></td><td>0,1</td></tr><tr><td>2</td><td>miss</td><td></td><td>0,1,2</td></tr><tr><td>0</td><td>hit</td><td></td><td>0,1,2</td></tr><tr><td>1</td><td>hit</td><td></td><td>0,1,2</td></tr><tr><td>3</td><td>miss</td><td>0</td><td>1,2,3</td></tr><tr><td>0</td><td>miss</td><td>1</td><td>2,3,0</td></tr><tr><td>3</td><td>hit</td><td></td><td>2,3,0</td></tr><tr><td>1</td><td>miss</td><td>2</td><td>3,0,1</td></tr><tr><td>2</td><td>miss</td><td>3</td><td>0,1,2</td></tr><tr><td>1</td><td>hit</td><td></td><td>0,1,2</td></tr>
+</tbody></table></div></div></details>
+
+<h3>האנומליה של Belady</h3>
+<p>מצפים שמטמון גדול יותר ייתן לפחות אותו מספר hits. זה נכון ל-LRU, כי יש לו <b>stack property</b>: התוכן של מטמון בגודל N תמיד מוכל בתוכן של מטמון בגודל N+1. ל-<b>FIFO</b> אין את התכונה הזו. ברצף <code>1 2 3 4 1 2 5 1 2 3 4 5</code>:</p>
+<div class="bar"><span>FIFO, 3 מסגרות</span><i style="width:25%"></i>3/12 = 25%</div>
+<div class="bar"><span>FIFO, 4 מסגרות</span><i style="width:16.7%"></i>2/12 = 16.7%</div>
+<div class="trap">הוספנו מסגרת, ויש <b>פחות</b> hits.</div>
+
+<h3>השוואה לפי סוג ה-workload</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Workload</th><th>תוצאה</th></tr></thead><tbody>
+<tr><td>אין לוקאליות: גישות אקראיות ל-100 דפים</td><td>LRU, FIFO ו-Random זהים, וה-hit rate עולה ליניארית עם גודל המטמון. רק OPT טוב יותר. אין כאן היסטוריה שאפשר ללמוד ממנה</td></tr>
+<tr><td>80-20: 80% מהגישות הולכות ל-20% מהדפים</td><td>OPT &gt; LRU ≈ Clock &gt; FIFO ≈ Random</td></tr>
+<tr><td>Looping: לולאה על 50 דפים</td><td>עם מטמון של 49 דפים, ל-<b>LRU ול-FIFO יש 0% hits</b>, כי הם מפנים בדיוק את הדף הבא בלולאה. <b>Random</b> נותן תוצאות טובות יותר. זה מה שקרה ב-loop.c</td></tr>
+</tbody></table></div>
+
+<h3>Clock: קירוב ל-LRU</h3>
+<p>LRU מדויק יקר מדי: צריך לעדכן מבנה נתונים בכל גישה לזיכרון, ולסרוק את כל הדפים בכל פינוי. Clock משתמש ב-<b>reference bit</b>, שהחומרה מדליקה בכל גישה לדף. הדפים מסודרים במעגל, ויש "מחוג". כשצריך לפנות, המחוג מתקדם: דף עם ביט 1 מקבל ביט 0 והמחוג ממשיך, ודף עם ביט 0 מפונה. התוצאה קרובה מאוד ל-LRU.</p>
+<p><b>Dirty bit:</b> דף <b>clean</b> לא שונה מאז שנטען, ולכן כדי לפנות אותו לא צריך לכתוב אותו לדיסק. גרסה משופרת של Clock מעדיפה לפנות דפים שגם לא השתמשו בהם לאחרונה וגם הם clean.</p>
+<p><b>Prefetching:</b> כשטוענים דף מהדיסק, טוענים גם את הדפים שאחריו, כי סביר שיידרשו בקרוב. <b>Clustering:</b> אוספים כמה כתיבות לדיסק וכותבים אותן יחד, כי כתיבה אחת גדולה מהירה יותר מהרבה כתיבות קטנות.</p>
+
+<div class="practice">
+<details class="q"><summary>הריצו LRU על הרצף 7 0 1 2 0 3 0 4 2 3 0 3 2 עם 3 מסגרות. כמה hits יש?</summary><div class="ans">
+<p>7 miss [7] · 0 miss [7,0] · 1 miss [7,0,1] · 2 miss, מפנים את 7 [0,1,2] · 0 hit [1,2,0] · 3 miss, מפנים את 1 [2,0,3] · 0 hit [2,3,0] · 4 miss, מפנים את 2 [3,0,4] · 2 miss, מפנים את 3 [0,4,2] · 3 miss, מפנים את 0 [4,2,3] · 0 miss, מפנים את 4 [2,3,0] · 3 hit [2,0,3] · 2 hit [0,3,2].</p>
+<p>בסך הכול <b>4 hits מתוך 13</b>, כלומר 30.8%. (הסדר בסוגריים הוא מהישן לחדש.)</p></div></details>
+<div class="mcq" data-a="0"><p>לאיזה אלגוריתם יכולה לקרות האנומליה של Belady?</p>
+<button>FIFO</button><button>LRU</button><button>OPT</button>
+<div class="why">ל-LRU ול-OPT יש stack property, ול-FIFO אין.</div></div>
+<div class="mcq" data-a="1"><p>בלולאה על N+1 דפים עם מטמון של N דפים, איזו מדיניות מנצחת?</p>
+<button>LRU</button><button>Random</button><button>FIFO</button>
+<div class="why">LRU ו-FIFO מפנים בדיוק את הדף הבא בלולאה, ולכן מקבלים 0% hits. Random לפעמים משאיר אותו.</div></div>
+</div>

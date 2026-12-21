@@ -1,0 +1,56 @@
+<!-- id: multicpu | nav: ריבוי מעבדים | title: תזמון במערכת מרובת מעבדים -->
+<p class="src">עמ' 127–129</p>
+
+<h3>שתי בעיות חדשות: coherence ו-affinity</h3>
+<div class="grid2">
+<div class="card"><h4>Cache coherence</h4>
+<p>לכל מעבד יש cache משלו. אם מעבד 1 משנה את <code>a</code> רק ב-cache שלו, מעבד 2 עלול לקרוא ערך ישן מה-RAM. לעדכן את ה-RAM בכל כתיבה זה איטי מדי.</p>
+<p>הפתרון נמצא בחומרה, <b>snooping bus</b>: כל ה-caches מאזינים ל-bus. כשמעבד כותב ל-<code>a</code>, נשלחת הודעת invalidate וכולם זורקים את העותק הישן. מי שמבקש אחר כך את <code>a</code> מקבל אותו מהמעבד שמחזיק את העותק המעודכן.</p></div>
+<div class="card"><h4>Cache affinity</h4>
+<p>מעבד שהריץ חוט צבר ב-cache נתונים של החוט הזה. לכן עדיף להחזיר את החוט לאותו מעבד. במעבד אחר הוא יתחיל עם cache "קר" ויצטרך לטעון הכול מחדש.</p></div>
+</div>
+
+<h3>SQMS מול MQMS</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>SQMS: תור אחד משותף</th><th>MQMS: תור לכל מעבד</th></tr></thead>
+<tbody>
+<tr><td>איך</td><td>כל מעבד שסיים קוונטום לוקח את הג'וב הבא מהתור המשותף</td><td>ג'וב חדש משויך לתור של מעבד אחד ונשאר בו</td></tr>
+<tr><td>נעילות</td><td>חובה (תור משותף), וזה צוואר בקבוק</td><td>כמעט אין</td></tr>
+<tr><td>Cache affinity</td><td>גרוע: ג'ובים קופצים בין מעבדים</td><td>מצוין, באופן אוטומטי</td></tr>
+<tr><td>חלוקת עומס</td><td>טבעית</td><td><b>load imbalance</b>, ופותרים אותו עם migration ו-work stealing</td></tr>
+</tbody></table></div>
+
+<h4>דוגמה: 5 ג'ובים (A–E) על 4 מעבדים</h4>
+<p>ב-SQMS כל ג'וב שסיים קוונטום חוזר לסוף התור. התוצאה היא ש-A רץ על CPU1, אחר כך על CPU2, אחר כך על CPU3, וכן הלאה:</p>
+<pre><code>SQMS                     עם affinity (אידיאלי)
+CPU1: A E D C B          CPU1: A E A A A
+CPU2: B A E D C          CPU2: B B E B B
+CPU3: C B A E D          CPU3: C C C E C
+CPU4: D C B A E          CPU4: D D D D E</code></pre>
+<p>בשני התזמונים כל ג'וב מקבל 4 קוונטות, אבל בימני רק E נודד בין המעבדים.</p>
+
+<h4>Load imbalance ב-MQMS</h4>
+<p><code>Q0 → A</code>, <code>Q1 → B → D</code>: הג'וב A מקבל פי 2 זמן מעבד מ-B ומ-D בלי שום סיבה. ואם Q0 מתרוקן לגמרי, המעבד עומד בטל בזמן שיש ג'ובים שמחכים. במצב כזה זו כבר בעיית ביצועים, לא רק בעיית הוגנות.</p>
+<ul>
+<li><b>Migration</b>: מעבירים ג'וב לתור אחר. משלמים באובדן affinity, ובדרך כלל מרוויחים יותר. ב-<b>continuous migration</b> מעבירים כל הזמן ג'וב בין התורים, כך שבממוצע כולם מקבלים אותו זמן מעבד.</li>
+<li><b>Work stealing</b>: מעבד עם תור דל מציץ מדי פעם בתור של מעבד אחר, ואם יש שם הרבה ג'ובים הוא "גונב" כמה.</li>
+</ul>
+<div class="trap"><b>מלכודת:</b> ב-work stealing יש trade-off בתדירות ההצצה. הצצה תכופה מדי גורמת ל-overhead של סנכרון, ונדירה מדי משאירה load imbalance.</div>
+
+<h3>המתזמנים של Linux</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>מתזמן</th><th>מבנה</th><th>זמן בחירה</th><th>הערות</th></tr></thead>
+<tbody>
+<tr><td>O(1)</td><td>שני מערכי עדיפויות: active ו-expired (דומה ל-MLFQ)</td><td>O(1)</td><td>ג'וב שסיים את הקוונטום עובר ל-expired. כשה-active מתרוקן, מחליפים בין המערכים. משלב עדיפויות והוגנות.</td></tr>
+<tr><td>CFS</td><td>עץ אדום-שחור, ממוין לפי זמן הריצה שהצטבר</td><td>O(log N)</td><td>תמיד מריץ את מי שרץ הכי מעט. ג'וב חדש נכנס עם זמן 0. אחרי ריצה מכניסים אותו חזרה לעץ עם הערך החדש. הוגן ונמצא בשימוש היום.</td></tr>
+<tr><td>BF</td><td>תור אחד</td><td>מהיר</td><td>תומך ב-cache affinity, בלי work stealing</td></tr>
+</tbody></table></div>
+
+<div class="practice">
+<div class="mcq" data-a="1"><p>מה היתרון העיקרי של MQMS על SQMS?</p>
+<button>חלוקת עומס מושלמת בין המעבדים</button><button>cache affinity ומעט נעילות</button><button>זמן בחירה של O(1)</button>
+<div class="why">לכל מעבד תור משלו, ולכן ג'וב נשאר על אותו מעבד ואין תור משותף שצריך לנעול. החיסרון שלו הוא load imbalance.</div></div>
+<div class="mcq" data-a="2"><p>מה הבעיה המרכזית שפותר work stealing?</p>
+<button>cache coherence</button><button>הרעבה ב-MLFQ</button><button>load imbalance ב-MQMS</button>
+<div class="why">מעבד עם תור דל לוקח ג'ובים מתור עמוס של מעבד אחר.</div></div>
+</div>

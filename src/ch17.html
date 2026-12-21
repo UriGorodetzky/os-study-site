@@ -1,0 +1,95 @@
+<!-- id: fs | nav: מערכת קבצים | title: מערכת קבצים: ממשק ומימוש -->
+<p class="src">עמ' 158–172</p>
+
+<h3>inode: הקובץ מנקודת המבט של הגרעין</h3>
+<p><b>קובץ</b> הוא מערך של בתים. לכל קובץ יש <b>inode</b> עם מספר ייחודי בתוך מערכת הקבצים (רואים אותו עם <code>ls -i</code>). ה-inode מחזיק את ה-<b>metadata</b>: סוג (קובץ, תיקייה או link), בעלים (UID), הרשאות rwx, גודל בבתים, מצביעים לבלוקי הנתונים, זמני גישה ויצירה, ו-<b>links count</b>. השם של הקובץ <b>לא</b> נמצא ב-inode.</p>
+<p><b>תיקייה</b> היא קובץ רגיל שה-type שלו dir, והתוכן שלו הוא טבלה של רשומות <code>שם → מספר inode</code>. בכל תיקייה יש תמיד את <code>.</code> (היא עצמה) ואת <code>..</code> (תיקיית האב). השורש <code>/</code> הוא תמיד <b>inode 2</b>.</p>
+<div class="scroll"><table><thead><tr><th>inum</th><th>reclen</th><th>strlen</th><th>name</th></tr></thead>
+<tbody><tr><td>5</td><td>12</td><td>2</td><td>.</td></tr><tr><td>2</td><td>12</td><td>3</td><td>..</td></tr><tr><td>12</td><td>12</td><td>4</td><td>foo</td></tr><tr><td>13</td><td>12</td><td>4</td><td>bar</td></tr><tr><td>24</td><td>36</td><td>28</td><td>foobar_is_a_pretty_longname</td></tr></tbody></table></div>
+<p>תיקייה נוצרת עם <code>mkdir</code> ונקראת עם <code>readdir</code>. <b>אין writedir</b>: את תוכן התיקייה משנים רק בעקיפין, כשיוצרים, מוחקים או משנים שם של קובץ.</p>
+
+<h3>איך הגענו ל-API: שלושה ניסיונות</h3>
+<ol class="steps">
+<li><code>read(inode, buf, n)</code> + <code>seek(inode, off)</code>: למשתמש קשה לזכור מספרים, וה-offset משותף לכל התהליכים. אם תהליך אחד עושה seek, הוא משנה את המיקום גם לתהליך השני.</li>
+<li><code>read(path, buf, offset, n)</code>: נוח, אבל כל קריאה מתרגמת את הנתיב מחדש, וזה יקר מאוד.</li>
+<li><code>fd = open(path, flags, mode)</code> ואחר כך <code>read(fd,…)</code>, <code>write(fd,…)</code>, <code>close(fd)</code>: מתרגמים את הנתיב פעם אחת, וה-offset נשמר בגרעין.</li>
+</ol>
+
+<h3>file descriptors</h3>
+<p>לכל תהליך יש <b>fd table</b>: מערך של מצביעים ל-<b>file objects</b> שנמצאים בגרעין. כל file object מחזיק inode ו-offset. מספרי fd: 0 = stdin, 1 = stdout, 2 = stderr. <code>open</code> מחזיר את האינדקס הפנוי הנמוך ביותר בטבלה.</p>
+<pre><code>int fd1 = open("file.txt");  // 3, offset 0
+read(fd1, buf, 12);          // offset של fd1 ← 12
+int fd2 = open("file.txt");  // 4, file object חדש עם offset 0
+int fd3 = dup(fd2);          // 5, אותו file object כמו fd2
+close(fd2);                  // התא מתפנה, האובייקט נשאר (fd3 עדיין מצביע עליו)</code></pre>
+<div class="trap"><b>מלכודת:</b> שני <code>open</code> על אותו קובץ יוצרים שני file objects, ולכל אחד offset משלו. לעומת זאת <code>dup</code> ו-<code>fork</code> משכפלים רק את המצביע, ולכן ה-offset <b>משותף</b>. file object נמחק רק כשאף fd לא מצביע עליו.</div>
+
+<h3>Hard link מול symbolic link</h3>
+<div class="grid2">
+<div class="card"><h4>Hard link: <code>ln file1 link</code></h4>
+<p>עוד רשומת <code>שם → אותו inode</code>, באותה תיקייה או בתיקייה אחרת. ה-links count ב-inode עולה ב-1.</p>
+<p><code>unlink(path)</code> מוחק רק את השם ומוריד את המונה. הקובץ עצמו נמחק רק כשהמונה מגיע ל-0. בלינוקס אין קריאת מערכת "מחק קובץ".</p>
+<p>אפשר רק <b>בתוך אותה מערכת קבצים</b> (inode 7 בדיסק אחד הוא לא inode 7 בדיסק אחר), ו<b>אי אפשר ליצור hard link לתיקייה</b>.</p></div>
+<div class="card"><h4>Symbolic link: <code>ln -s file2 soft</code></h4>
+<p>קובץ מסוג link (ב-<code>ls -l</code> הוא מסומן ב-<code>l</code>). התוכן שלו הוא <b>נתיב</b>, ומערכת ההפעלה פותחת את הנתיב הזה.</p>
+<p>עובד לפי <b>שם</b> ולא לפי inode. אם מוחקים את היעד מקבלים "file not found". אם יוצרים קובץ חדש באותו שם, הלינק מצביע עכשיו לקובץ החדש.</p>
+<p>עובד בין מערכות קבצים שונות ועל תיקיות. שימושי גם לקובץ שנמחק ונוצר מחדש כל הזמן.</p></div>
+</div>
+<details class="q"><summary>ב-dir1 יש file1→4200, file3→4200 ו-file4 (soft link ל-/dir1/file3.txt). ב-dir2 יש file6→4200. מוחקים את file3 ואחר כך יוצרים file3 חדש (inode 100). מה פותחים עכשיו דרך file1, file6 ו-file4?</summary><div class="ans">ל-inode 4200 היו 3 hard links. אחרי המחיקה נשארו 2, ולכן הקובץ קיים. file1 ו-file6 עדיין פותחים את 4200. בין המחיקה ליצירה, file4 החזיר "file not found". אחרי שנוצר file3 החדש, file4 פותח את <b>inode 100</b>, כי הוא עובד לפי שם.</div></details>
+
+<h3>mount, fsync ו-rename</h3>
+<ul>
+<li><b>mount</b>: יש היררכיה אחת שמתחילה ב-<code>/</code>, וכל תיקייה בה יכולה להיות שורש של מערכת קבצים אחרת (למשל <code>/dev/sdb1 on /backups</code>).</li>
+<li><b>write buffering</b>: כתיבות נאספות בזיכרון ונכתבות לדיסק מאוחר יותר. <code>fsync(fd)</code> חוזרת רק אחרי שכל השינויים בקובץ נכתבו לדיסק. גם זה לא מובטח ב-100%, כי לדיסק עצמו יש buffer שאין לנו שליטה עליו.</li>
+<li><b>rename(old, new)</b>: בתוך אותה מערכת קבצים זו רק העברה של רשומה בין תיקיות, והפעולה <b>אטומית</b>. בין מערכות קבצים שונות צריך להעתיק את הנתונים ולמחוק את המקור.</li>
+</ul>
+<div class="key"><b>עדכון אטומי של קובץ:</b> (1) כותבים את התוכן החדש לקובץ זמני. (2) קוראים ל-<code>fsync</code>. (3) עושים <code>rename(tmp, file.txt)</code>, כמו <code>mv</code>. אם המחשב קורס באמצע, נשאר או הקובץ הישן או החדש, אף פעם לא מצב ביניים.</div>
+
+<h3>vsfs: מבנה הדיסק</h3>
+<p>בדוגמה: 64 בלוקים של 4KB, כלומר 256KB. inode בגודל 256B, ולכן בכל בלוק נכנסים 4096/256 = 16 inodes. כל פעולה על הדיסק היא בגודל בלוק.</p>
+<div class="gantt" style="font-size:12px"><div class="gD" style="width:6%">S</div><div class="gB" style="width:6%">i</div><div class="gB" style="width:6%">d</div><div class="gA" style="width:16%">I (3–7)</div><div class="gC" style="width:66%">D: data blocks 8–63</div></div>
+<ul>
+<li><b>S – superblock</b> (בלוק 0): סוג מערכת הקבצים, כמה inodes ובלוקים יש, איפה ה-bitmaps. לפעמים יש לפניו בלוק boot.</li>
+<li><b>i – inode bitmap</b> ו-<b>d – data bitmap</b>: ביט לכל inode או בלוק, 1 = תפוס. עדיפים על free list, כי קל למצוא בהם רצף של בלוקים פנויים.</li>
+<li><b>I – inode table</b>: 5 בלוקים × 16 = 80 inodes. <b>D</b>: 56 בלוקי נתונים.</li>
+</ul>
+
+<h3>שיטות הקצאה</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>שיטה</th><th>פרגמנטציה חיצונית</th><th>גדילת קובץ</th><th>גישה סדרתית</th><th>גישה אקראית</th><th>Metadata</th></tr></thead>
+<tbody>
+<tr><td><b>רציפה</b> (בלוק התחלה + גודל)</td><td>גרועה</td><td>קשה: צריך להעתיק את כל הקובץ</td><td>מעולה</td><td>מעולה (חישוב)</td><td>מינימלי</td></tr>
+<tr><td><b>רשימה מקושרת</b> (4B בסוף כל בלוק)</td><td>אין</td><td>קלה</td><td>תלויה בפיזור</td><td>גרועה: הולכים מההתחלה</td><td>מצביע בכל בלוק</td></tr>
+<tr><td><b>FAT</b> (טבלת next מרוכזת בזיכרון)</td><td>אין</td><td>קלה</td><td>תלויה בפיזור</td><td>טובה (עוברים על הטבלה בזיכרון)</td><td>לא עושה scale: הטבלה גדלה עם הדיסק</td></tr>
+<tr><td><b>Extents</b> (התחלה, אורך) × 2–6</td><td>טובה</td><td>טובה, עד שנגמרים ה-extents</td><td>מעולה</td><td>מעולה</td><td>קטן</td></tr>
+<tr><td><b>Indexed</b> (מצביע לכל בלוק)</td><td>אין</td><td>קלה, עד שנגמרים המצביעים</td><td>תלויה בפיזור</td><td>מעולה</td><td>מצביע לכל בלוק</td></tr>
+</tbody></table></div>
+<p>הקצאה רציפה מתאימה ל-DVD: כל הקבצים ידועים מראש ואף קובץ לא גדל. פרגמנטציה <b>פנימית</b> דומה בכל השיטות.</p>
+
+<h3>מצביעים עקיפים וגודל קובץ מקסימלי</h3>
+<p>רוב הקבצים קטנים, ולכן ה-inode מחזיק כמה מצביעים <b>ישירים</b> ובסוף מצביעים <b>עקיפים</b>: single indirect (בלוק שכולו מצביעים), double indirect ו-triple indirect. זה מבנה היברידי, כמו ב-ext2/ext3.</p>
+<div class="key"><b>נוסחה:</b> מצביעים בבלוק = גודל בלוק / גודל מצביע = 4KB/4B = <b>1024</b>.<br>
+גודל מקסימלי = (ישירים × B) + (1024 × B) + (1024² × B) + (1024³ × B) + …</div>
+<details class="q"><summary>בלוק 4KB, מצביע 4B, ב-inode יש 12 מצביעים ישירים, single indirect אחד ו-double indirect אחד. מה גודל הקובץ המקסימלי?</summary><div class="ans">ישירים: 12 × 4KB = 48KB. single: 1024 × 4KB = 4MB. double: 1024 × 1024 × 4KB = 4GB. סך הכול <b>48KB + 4MB + 4GB ≈ 4GB</b>.</div></details>
+<details class="q"><summary>ב-inode יש 3 מצביעים ישירים ומצביע עקיף אחד (בלוק 4KB). מה הגודל המקסימלי? ואם כל 4 המצביעים עקיפים?</summary><div class="ans">היברידי: 3 × 4KB + 4MB = <b>4MB + 12KB</b>. אם כל הארבעה עקיפים מקבלים 4 × 4MB = 16MB, אבל אז כל קובץ קטן מבזבז בלוק שלם רק בשביל מצביעים, וכל קריאה דורשת 3 גישות לדיסק (inode, בלוק מצביעים, נתונים).</div></details>
+<p><b>ext4</b> משתמש ב-extents. בבלוק עקיף נכנסים 1024 מצביעים, אבל רק <b>512 extents</b>, כי כל extent הוא שני מספרים. בלוקים עקיפים מוקצים רק כשצריך אותם.</p>
+
+<h3>כמה גישות לדיסק? (בלי cache)</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>פעולה</th><th>גישות</th><th>פירוט</th></tr></thead>
+<tbody>
+<tr><td>open("/foo/bar")</td><td><b>5</b> קריאות</td><td>inode של / (2) ← data של / ← inode של foo ← data של foo ← inode של bar</td></tr>
+<tr><td>read (בלוק אחד)</td><td><b>3</b></td><td>קריאת inode, קריאת data, <b>כתיבת inode</b> (עדכון access time)</td></tr>
+<tr><td>write (בלוק חדש)</td><td><b>5</b></td><td>קריאה וכתיבה של data bitmap, קריאה וכתיבה של inode, כתיבת הבלוק</td></tr>
+<tr><td>create("/foo/bar")</td><td><b>8 לפחות</b></td><td>קריאה וכתיבה של inode bitmap (2), כתיבת inode של bar (1), inode של / (1), data של / (1), inode של foo (1), קריאה וכתיבה של data של foo (2). אם התיקייה צריכה לגדול, יש עוד גישות.</td></tr>
+</tbody></table></div>
+<div class="trap"><b>מלכודת:</b> גם <b>קריאה</b> כוללת כתיבה של ה-inode (access time). פתיחה לבדה, בלי לקרוא אף בית, עולה 5 גישות. בגלל זה יש caching של inodes ובלוקים ו-write buffering: קובץ שנוצר ונמחק מהר אולי לא יגיע לדיסק בכלל.</div>
+
+<div class="practice">
+<div class="mcq" data-a="2"><p>fd2 = open("a"); fd3 = dup(fd2); read(fd3, buf, 10); read(fd2, buf, 10). מאיזה offset מתחילה הקריאה השנייה?</p>
+<button>0</button><button>זה תלוי בתזמון</button><button>10</button>
+<div class="why">dup מצביע לאותו file object, ולכן ה-offset משותף.</div></div>
+<div class="mcq" data-a="0"><p>למה אי אפשר ליצור hard link מהדיסק הקשיח לקובץ בדיסק-און-קי?</p>
+<button>מספרי inode ייחודיים רק בתוך מערכת קבצים אחת</button><button>כי זה קובץ לקריאה בלבד</button><button>כי hard link עובד לפי נתיב</button>
+<div class="why">hard link הוא רשומה שמצביעה למספר inode, ולמספר יש משמעות רק בתוך אותה מערכת קבצים.</div></div>
+</div>

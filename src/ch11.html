@@ -1,0 +1,86 @@
+<!-- id: sync | nav: CV וסמפורים | title: RW locks, משתני תנאי וסמפורים -->
+<p class="src">עמ' 108–119</p>
+<p>כשמגדירים אובייקט סנכרון קובעים לו <b>API</b> ותכונות שהוא מבטיח, ו<b>אסור להניח כלום</b> על הדרך שבה ישתמשו בו, חוץ מזה שמשתמשים בו נכון (למשל מאתחלים אותו לפני השימוש).</p>
+
+<h3>Reader-Writer lock</h3>
+<p>כמה קוראים יכולים להיות בפנים יחד, אבל כותב נכנס רק לבד. הקורא <b>הראשון</b> "סוגר את המחסום" (תופס את writelock), והקורא <b>האחרון</b> שיוצא פותח אותו.</p>
+<pre><code>void acquire_readlock() {
+  lock(&amp;readlock);                       // מגן על numReaders
+  if (++numReaders == 1) lock(&amp;writelock);
+  unlock(&amp;readlock);
+}
+void release_readlock() {
+  lock(&amp;readlock);
+  if (--numReaders == 0) unlock(&amp;writelock);
+  unlock(&amp;readlock);
+}
+void acquire_writelock() { lock(&amp;writelock); }
+void release_writelock() { unlock(&amp;writelock); }</code></pre>
+<div class="trap"><b>חיסרון:</b> <b>הרעבה של הכותב</b>. כל עוד ממשיכים להגיע קוראים, הכותב לא נכנס אף פעם. אפשר להפוך את העדיפות (ואז הקוראים מורעבים), או לסדר את הכניסה לפי תור הוגן, למשל בסגנון ticket.</div>
+
+<h3>Condition variable</h3>
+<p>הכלי הזה נועד ל<b>הודעות</b> בין חוטים: <code>wait</code> מרדים את החוט, <code>signal</code> מעיר חוט אחד, ו-<code>broadcast</code> מעיר את כולם. <code>wait</code> תמיד מקבל גם mutex: הוא משחרר אותו ונרדם <b>באופן אטומי</b>, ואחרי שהוא מתעורר הוא תופס את המנעול מחדש לפני שהוא חוזר.</p>
+<div class="trap"><b>Lost signal:</b> signal לא נשמר בשום מקום. אם אף חוט לא ממתין ברגע שנשלח signal, ההודעה אובדת, וחוט שיקרא ל-wait אחר כך ייחסם לנצח. הפתרון: משתנה מצב (<code>done</code>) שמשתנה <b>רק תחת המנעול, בשני הצדדים</b>.</div>
+<div class="grid2">
+<div class="card"><h4>A מחכה ל-B (נכון)</h4><pre><code>// A                      // B
+lock(&amp;m);                 lock(&amp;m);
+while (!done)             mmmBop();
+  wait(&amp;cv, &amp;m);          done = 1;
+baDuBop();                signal(&amp;cv);
+unlock(&amp;m);               unlock(&amp;m);</code></pre></div>
+<div class="card"><h4>למה <code>while</code> ולא <code>if</code></h4><p>צרכן 1 ממתין. היצרן מוסיף מוצר ושולח signal. לפני שצרכן 1 מספיק לתפוס את המנעול, <b>צרכן 2</b> נכנס ולוקח את המוצר. צרכן 1 ממשיך אחרי ה-wait בלי לבדוק שוב, ו-count יורד ל-−1. עם <code>while</code> הוא בודק את התנאי מחדש וחוזר לחכות.</p></div>
+</div>
+<div class="key"><b>כלל:</b> תמיד משתמשים ב-condition variable בתוך <code>while</code> שבודק את התנאי.</div>
+
+<h3>Producer / consumer (bounded buffer)</h3>
+<p>עם <b>CV אחד</b> וגודל MAX=1 יכול לקרות deadlock. שני צרכנים ממתינים. יצרן מוסיף מוצר ומעיר את צרכן 1. היצרן מנסה להוסיף עוד, רואה שהמאגר מלא ונרדם. צרכן 1 לוקח את המוצר ושולח signal, אבל ה-signal <b>מעיר את צרכן 2</b> במקום את היצרן. צרכן 2 רואה מאגר ריק ונרדם, ועכשיו כולם ישנים. הפתרון: <b>שני CVs</b>. צרכנים מחכים על <code>empty</code> ויצרנים מחכים על <code>full</code>.</p>
+<pre><code>// Consumer                      // Producer
+lock(&amp;m);                        lock(&amp;m);
+while (count == 0)               while (count == MAX)     // בשקף: count &lt; MAX
+  wait(&amp;empty, &amp;m);                wait(&amp;full, &amp;m);
+val = take(); --count;           put(v); ++count;
+signal(&amp;full);                   signal(&amp;empty);
+unlock(&amp;m);                      unlock(&amp;m);</code></pre>
+<p>ב-pthread: <code>pthread_cond_t</code>, <code>pthread_cond_wait(c, m)</code>, <code>pthread_cond_signal</code>, <code>pthread_cond_broadcast</code>, ובנוסף <code>pthread_cond_init</code> ו-<code>pthread_cond_destroy</code>.</p>
+
+<h3>Semaphore</h3>
+<pre><code>wait(&amp;s) / down / P :  { while (value &lt;= 0) sleep;  --value; }   // אטומי
+post(&amp;s) / up / V   :  { ++value; wake_one(); }                  // אטומי</code></pre>
+<p>לסמפור יש ערך שלם שתמיד ≥ 0. את הערך <b>אי אפשר לקרוא</b>, ואפשר לשנות אותו רק דרך wait ו-post. <b>אין lost signal</b>, כי הערך זוכר כמה post נעשו.</p>
+<div class="key"><b>ערך התחלתי = כמות המשאבים שזמינים ברגע האתחול.</b> מנעול → <b>1</b> (סמפור בינארי). Condition variable → <b>0</b> (עדיין אין הודעה). Throttling → כמה חוטים מותר להריץ במקביל (למשל 4, כך שבכל רגע מוקצים לכל היותר 4GB).</div>
+<h4>Bounded buffer עם סמפורים</h4>
+<pre><code>sem_init(&amp;empty, 0, MAX);  sem_init(&amp;full, 0, 0);  sem_init(&amp;mutex, 0, 1);
+// Producer                       // Consumer
+sem_wait(&amp;empty);                 sem_wait(&amp;full);
+sem_wait(&amp;mutex);                 sem_wait(&amp;mutex);
+buff[fill] = v;                   v = buff[use];
+fill = (fill+1) % MAX;            use = (use+1) % MAX;
+sem_post(&amp;mutex);                 sem_post(&amp;mutex);
+sem_post(&amp;full);                  sem_post(&amp;empty);</code></pre>
+<div class="trap"><b>שתי טעויות נפוצות:</b> (1) בלי <code>mutex</code> יש race על <code>fill</code>: שני יצרנים כותבים לאותו תא, ותא אחר נשאר ריק. (2) אם תופסים את <code>mutex</code> <b>לפני</b> <code>wait(&amp;full)</code> נוצר deadlock: הצרכן נרדם כשהוא מחזיק את המנעול, והיצרן לא יכול להיכנס ולהוסיף. ה-mutex צריך לעטוף רק את הגישה למערך.</div>
+<p>בלינוקס: <code>#include &lt;semaphore.h&gt;</code>, <code>sem_init(&amp;s, pshared, val)</code>. כש-pshared=1 הסמפור משותף לכמה תהליכים, וממשיך להיות משותף גם אחרי fork. בנוסף יש <code>sem_wait</code>, <code>sem_post</code> ו-<code>sem_destroy</code>.</p>
+
+<h3>הפילוסופים הסועדים</h3>
+<pre><code>void get_forks(int p) {
+  if (p == 4) { sem_wait(&amp;forks[right(p)]); sem_wait(&amp;forks[left(p)]); }
+  else        { sem_wait(&amp;forks[left(p)]);  sem_wait(&amp;forks[right(p)]); }
+}</code></pre>
+<p>בגרסה הנאיבית כל פילוסוף לוקח קודם את המזלג השמאלי. אם כולם עושים את זה באותו זמן, כולם מחכים למזלג הימני, ויש deadlock. <b>שוברים את הסימטריה</b>: פילוסוף אחד לוקח קודם את המזלג הימני. אז אין deadlock, אבל עדיין יכולה להיות הרעבה.</p>
+
+<div class="practice">
+<div class="mcq" data-a="1"><p>לאיזה ערך מאתחלים סמפור כדי שיתפקד כ-condition variable?</p>
+<button>1</button><button>0</button><button>MAX</button>
+<div class="why">בהתחלה עוד לא נשלחה אף הודעה, ולכן אין "משאב" זמין.</div></div>
+<div class="mcq" data-a="2"><p>למה צריך שני CVs ב-bounded buffer?</p>
+<button>בשביל ביצועים</button><button>כדי למנוע lost signal</button><button>כדי ש-signal לא יעיר חוט מהסוג הלא נכון ויגרום ל-deadlock</button>
+<div class="why">עם CV אחד, צרכן יכול להעיר צרכן אחר במקום יצרן.</div></div>
+<details class="q"><summary>כתבו barrier חד-פעמי ל-N חוטים עם סמפורים: כל חוט ממתין עד שכל N החוטים הגיעו.</summary><div class="ans"><pre><code>sem_t mutex = 1, turnstile = 0; int count = 0;
+void barrier() {
+  sem_wait(&amp;mutex);
+  if (++count == N)
+    for (int i = 0; i &lt; N; i++) sem_post(&amp;turnstile);
+  sem_post(&amp;mutex);
+  sem_wait(&amp;turnstile);
+}</code></pre>
+<p>החוט האחרון שמגיע "פותח" N מקומות, אחד לכל חוט. זה תרגיל נוסף שלא מופיע בסיכום. גרסה רב-פעמית, עם fetch_and_add, נמצאת בפרק התרגול.</p></div></details>
+</div>

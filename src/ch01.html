@@ -1,0 +1,84 @@
+<!-- id: intro | nav: מבוא ותהליכים | title: מבוא, תהליכים ו-Limited Direct Execution -->
+<p class="src">עמ' 1–16</p>
+<p>מערכת הפעלה היא שכבה שיושבת <b>בין תוכניות המשתמש לחומרה</b>. יש לה שני תפקידים: לנהל משאבים (זמן מעבד, זיכרון ודיסק), ולהציג <b>אבסטרקציות</b> (תהליך, מרחב כתובות וירטואלי, קובץ) שיוצרות אשליה שכל תוכנית מקבלת את המחשב לעצמה. הקורס מחולק לשלושה חלקים: <b>וירטואליזציה</b>, <b>מקביליות</b> ו-<b>אחסון</b> (persistence).</p>
+
+<div class="grid2">
+<div class="card"><h4>cpu.c: וירטואליזציה של המעבד</h4><p>מריצים <code>./cpu A &amp; ./cpu B &amp; …</code> ומקבלים A B C D A B… כאילו הכול רץ במקביל, למרות שיש מעבד אחד. מערכת ההפעלה מחליפה בין התהליכים מהר מאוד (<b>context switch</b>), וכל תהליך ממשיך בדיוק מהנקודה שבה הוא נעצר.</p></div>
+<div class="card"><h4>mem.c: וירטואליזציה של הזיכרון</h4><p>שני תהליכים מדפיסים <b>אותה כתובת</b> (0x80052a0), ובכל זאת כל אחד רואה ערך אחר. הסיבה: זו כתובת <b>וירטואלית</b>. לכל תהליך יש מרחב כתובות משלו, והחומרה מתרגמת כל גישה לכתובת פיזית.</p></div>
+<div class="card"><h4>threads.c: מקביליות</h4><p>שני חוטים מריצים <code>counter++</code> עשרה מיליון פעמים כל אחד. התוצאה קטנה מ-20M ושונה בכל ריצה, כי <code>counter++</code> הוא בעצם 3 פקודות מכונה: load, add, store. עם 10 לולאות זה כמעט אף פעם לא קורה, כי החוט הראשון מסיים לפני שהשני מתחיל.</p></div>
+<div class="card"><h4>Persistence</h4><p>ה-RAM <b>נדיף</b>: כשאין מתח, התוכן נמחק. מערכת הקבצים מציגה קבצים ותיקיות מעל מערך של בלוקים. <code>open</code>, <code>write</code> ו-<code>close</code> הן <b>קריאות מערכת</b>, לא פונקציות רגילות.</p></div>
+</div>
+
+<h3>Kernel ואירועים</h3>
+<p>ה-kernel הוא קוד שרץ בתגובה ל<b>אירועים</b>. ה-shell, למשל, הוא תוכנית משתמש רגילה ולא חלק מה-kernel. יש שני סוגי אירועים:</p>
+<ul>
+<li><b>Interrupt</b>: אירוע חיצוני ואסינכרוני, כמו מקלדת, דיסק או שעון.</li>
+<li><b>Trap</b>: אירוע סינכרוני שהמעבד עצמו יוצר, כמו חלוקה ב-0 או <b>קריאת מערכת</b>, שבה התוכנית גורמת לאירוע בכוונה.</li>
+</ul>
+
+<h3>תהליך ומרחב הכתובות שלו</h3>
+<p><b>תוכנית</b> היא קוד ונתונים סטטיים שיושבים בדיסק. <b>תהליך</b> הוא מופע רץ של תוכנית: אם מריצים תוכנית 4 פעמים, יש 4 תהליכים.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>סגמנט</th><th>מה יש בו</th><th>גודל</th><th>בין שני תהליכים של אותה תוכנית</th></tr></thead><tbody>
+<tr><td>Text (code)</td><td>פקודות המכונה</td><td>קבוע</td><td>זהה</td></tr>
+<tr><td>Data</td><td>משתנים גלובליים וקבועים</td><td>קבוע</td><td>אותו גודל, אבל הערכים יכולים להיות שונים</td></tr>
+<tr><td>Heap</td><td>הקצאות דינמיות (malloc)</td><td>גדל כלפי מטה ↓</td><td>שונה</td></tr>
+<tr><td>Stack</td><td>משתנים מקומיים, ארגומנטים, מסגרות של קריאות</td><td>גדל כלפי מעלה ↑</td><td>שונה</td></tr>
+</tbody></table></div>
+<div class="key">ה-heap וה-stack ממוקמים בשני קצוות מנוגדים, כדי שכל אחד מהם יוכל לגדול עד שהמקום הפנוי ביניהם נגמר.</div>
+<p>כשיוצרים תהליך, מערכת ההפעלה מקצה לו זיכרון, טוענת מהדיסק את ה-code וה-data, מקצה stack ו-heap, ואז קופצת ל-main.</p>
+<p><b>PCB</b> (Process Control Block) היא הרשומה של תהליך ב<b>טבלת התהליכים</b> שבתוך ה-kernel. יש בה: PID, מצב (state), תהליכים קשורים (למשל ההורה), הרגיסטרים שנשמרו (CPU context), מיקומי הזיכרון, והקבצים הפתוחים.</p>
+
+<h3>Limited Direct Execution</h3>
+<p>ב-<b>Direct execution</b> התהליך רץ ישירות על המעבד, וזה מהיר. אבל יש שתי בעיות: לתהליך יש גישה מלאה לחומרה, ואין דרך לקחת ממנו את המעבד. הפתרון הוא <b>ביט מצב</b> במעבד: <b>user mode</b> (פקודות מוגבלות) ו-<b>kernel mode</b> (הכול מותר). החומרה היא שאוכפת את ההגבלות, ולכן זה לא עולה זמן.</p>
+<h4>קריאת מערכת, שלב אחר שלב</h4>
+<ol class="steps">
+<li>התהליך קורא לפונקציית ספרייה ב-C.</li>
+<li>הספרייה שמה את הארגומנטים ואת <b>מספר קריאת המערכת</b> במקום מוסכם.</li>
+<li>הספרייה מבצעת את פקודת <b>trap</b> (ב-x86: <code>INT 0x80</code>).</li>
+<li>החומרה שומרת את הרגיסטרים, עוברת ל-kernel mode וקופצת ל-handler של ה-kernel.</li>
+<li>ה-kernel בודק שהבקשה תקינה ומבצע אותה.</li>
+<li>ה-kernel מבצע <b>return-from-trap</b>: המעבד חוזר ל-user mode וממשיך מאיפה שהתהליך עצר.</li>
+<li>הספרייה בודקת את התוצאה ומחזירה אותה לתוכנית.</li>
+</ol>
+<div class="trap">קריאת מערכת היא <b>לא</b> סתם קריאה לפונקציה. היא כוללת trap, החלפת מצב ושמירת רגיסטרים, ולכן היא <b>איטית יותר</b>.</div>
+
+<h4>איך מערכת ההפעלה מקבלת בחזרה את השליטה במעבד?</h4>
+<div class="grid2">
+<div class="card"><h4>Cooperative</h4><p>סומכים על התהליך שיחזיר את השליטה מעצמו: דרך קריאת מערכת, שגיאה, או <code>yield</code>. אם התהליך נכנס ללולאה אינסופית, אין מה לעשות חוץ מ-reboot.</p></div>
+<div class="card"><h4>Preemptive</h4><p><b>פסיקת שעון</b> (timer) קופצת כל פרק זמן קבוע, ומחזירה את השליטה ל-kernel בלי תלות במה שהתהליך עושה.</p></div>
+</div>
+<div class="trap"><b>שתי מלכודות:</b> (1) פסיקת שעון לא בהכרח גורמת ל-context switch. היא רק מחזירה את השליטה ל-kernel, והוא מחליט מה לעשות. (2) הפסיקה לא עוצרת פקודה באמצע: המעבד מסיים את הפקודה הנוכחית ורק אז בודק את ביט הפסיקה.</div>
+<h4>Context switch מ-A ל-B אחרי פסיקת שעון</h4>
+<ol class="steps">
+<li>החומרה שומרת את הרגיסטרים של A ועוברת ל-kernel mode.</li>
+<li>ה-scheduler מחליט להחליף ל-B.</li>
+<li>ה-kernel שומר את הרגיסטרים של A ב-PCB(A), ומשחזר את הרגיסטרים של B מתוך PCB(B).</li>
+<li>ה-kernel מבצע return-from-trap, והתהליך שממשיך לרוץ הוא <b>B</b>.</li>
+</ol>
+
+<h3>מצבי תהליך</h3>
+<svg viewBox="0 0 520 170" style="max-width:520px;width:100%;direction:ltr" role="img" aria-label="Process states">
+<g font-family="Rubik" font-size="14" text-anchor="middle">
+<rect x="20" y="20" width="120" height="40" rx="8" fill="none" stroke="currentColor"/><text x="80" y="45">Running</text>
+<rect x="380" y="20" width="120" height="40" rx="8" fill="none" stroke="currentColor"/><text x="440" y="45">Ready</text>
+<rect x="200" y="115" width="120" height="40" rx="8" fill="none" stroke="currentColor"/><text x="260" y="140">Blocked</text>
+<path d="M140 32 H380" stroke-width="2" marker-end="url(#ar)" style="stroke:var(--acc)"/><text x="260" y="26" font-size="12">descheduled</text>
+<path d="M380 50 H140" stroke-width="2" marker-end="url(#ar)" style="stroke:var(--acc)"/><text x="260" y="66" font-size="12">scheduled</text>
+<path d="M90 60 L200 125" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/><text x="110" y="105" font-size="12">I/O start</text>
+<path d="M320 125 L430 60" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/><text x="410" y="105" font-size="12">I/O done (interrupt)</text>
+</g>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--acc)"/></marker></defs>
+</svg>
+<p>יש גם את המצבים <b>created</b> (לפני Ready) ו-<b>terminated</b> (התהליך הסתיים אבל עוד לא נמחק מהטבלה, כלומר zombie). תהליך במצב Blocked <b>לא</b> עובר ישירות ל-Running: כשה-I/O מסתיים הוא עובר ל-Ready.</p>
+
+<div class="practice">
+<div class="mcq" data-a="2"><p>מה קורה מיד אחרי פסיקת שעון?</p>
+<button>מתבצע context switch בהכרח</button><button>הפקודה הנוכחית נעצרת באמצע</button><button>השליטה עוברת ל-kernel, והוא מחליט אם להחליף תהליך</button>
+<div class="why">הפסיקה רק מחזירה את השליטה ל-kernel. ההחלטה מה לעשות היא של ה-scheduler.</div></div>
+<div class="mcq" data-a="1"><p>שני מופעים של אותה תוכנית רצים במקביל. איזה סגמנט זהה לגמרי ביניהם, בגודל ובתוכן?</p>
+<button>Data</button><button>Text</button><button>Heap</button><button>Stack</button>
+<div class="why">הקוד זהה. ל-Data יש אותו גודל, אבל הערכים יכולים להשתנות בזמן הריצה.</div></div>
+<div class="mcq" data-a="0"><p>תהליך מחכה לקריאה מהדיסק, והקריאה מסתיימת. לאיזה מצב הוא עובר?</p>
+<button>Ready</button><button>Running</button><button>Terminated</button>
+<div class="why">הדיסק שולח פסיקה, והתהליך עובר מ-Blocked ל-Ready. מתי הוא ירוץ, יחליט ה-scheduler.</div></div>
+</div>

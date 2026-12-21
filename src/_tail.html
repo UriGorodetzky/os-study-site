@@ -1,0 +1,73 @@
+<footer>נבנה מתוך שני קובצי הסיכום של הקורס · מספרי העמודים מפנים לקובץ "מערכות הפעלה - הכל.pdf"</footer>
+<noscript><style>.view{display:block}</style></noscript>
+<script>
+{
+  // ציון שאלות הבחירה
+  const qs = [...document.querySelectorAll('.mcq')];
+  const sc = document.getElementById('score');
+  let right = 0, done = 0;
+  const show = () => sc.textContent = `תרגול: ${right} נכונות מתוך ${done} · ${qs.length} שאלות`;
+  for (const q of qs) {
+    const a = +q.dataset.a;
+    const bs = [...q.querySelectorAll('button')];
+    bs.forEach((b, i) => b.addEventListener('click', () => {
+      if (q.classList.contains('done')) return;
+      q.classList.add('done'); done++;
+      if (i === a) right++; else b.classList.add('wrong');
+      bs[a].classList.add('right');
+      show();
+    }));
+  }
+  show();
+
+  // מצב תצוגה וערכת צבעים
+  for (const key of ['mode', 'palette']) {
+    const btns = [...document.querySelectorAll(`[data-${key}-set]`)];
+    const root = document.documentElement;
+    const mark = () => btns.forEach(b => b.setAttribute('aria-pressed', b.getAttribute(`data-${key}-set`) === (root.dataset[key] || '')));
+    btns.forEach(b => b.addEventListener('click', () => {
+      const v = b.getAttribute(`data-${key}-set`);
+      if (v) root.dataset[key] = v; else delete root.dataset[key];
+      try { localStorage.setItem('os-' + key, v); } catch (e) {}
+      mark();
+    }));
+    mark();
+  }
+
+  // פרק אחד בכל פעם
+  const views = new Map([...document.querySelectorAll('.view')].map(v => [v.id, v]));
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const side = document.getElementById('side'), menu = document.getElementById('menu');
+  function go(id, push) {
+    if (!views.has(id)) id = 'home';
+    views.forEach(v => v.classList.toggle('cur', v.id === id));
+    links.forEach(l => {
+      const on = l.getAttribute('href') === '#' + id;
+      l.classList.toggle('on', on);
+      if (on) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+    });
+    const h = views.get(id).querySelector('h2, h1');
+    document.title = (id === 'home' ? '' : h.textContent + ' · ') + 'מערכות הפעלה ללמידה';
+    window.scrollTo(0, 0);
+    document.querySelector('main').scrollTop = 0;
+    side.classList.remove('open'); menu.setAttribute('aria-expanded', 'false');
+    if (push) { try { history.pushState(null, '', '#' + id); } catch (e) {} }
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    if (!views.has(id)) return;
+    e.preventDefault();
+    go(id, true);
+  });
+  window.addEventListener('popstate', () => go(location.hash.slice(1), false));
+  menu.addEventListener('click', () => {
+    const open = side.classList.toggle('open');
+    menu.setAttribute('aria-expanded', open);
+  });
+  go(location.hash.slice(1), false);
+}
+</script>
+</body>
+</html>

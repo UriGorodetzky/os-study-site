@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מערכות הפעלה ללמידה</title>
+<meta name="claude:search" content="אתר לימוד בעברית לקורס מערכות הפעלה, מבוסס OSTEP: תהליכים, תזמון, זיכרון וירטואלי, תהליכונים ומנעולים, סנכרון, דיסקים ו-RAID, מערכות קבצים, journaling ו-SSD. כל פרק כולל הסבר, טבלאות השוואה, קוד, מלכודות מבחן ושאלות תרגול עם פתרונות נפתחים. דומה לחוברת סיכום אינטראקטיבית לקראת מבחן.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script>try{const r=document.documentElement,m=localStorage.getItem('os-mode'),c=localStorage.getItem('os-palette');if(m)r.dataset.mode=m;if(c)r.dataset.palette=c}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#141a2b,#e8ecf6);--mute:light-dark(#566079,#9aa6c4);
+--band:#0b1f4b;--bandink:#ffffff;--acc:#e0115f;--acct:light-dark(#e0115f,#ff6d9f);--acc2:light-dark(#1d5fd1,#7fb0ff);
+--panel:light-dark(#f2f5fb,#0e1a3a);--line:light-dark(#d9dfeb,#22305a);--code:light-dark(#f6f7fa,#0a1430);
+--warn:light-dark(#fff1f5,#2a0d1c);--ok:light-dark(#e9f7ef,#0d2a1c);--okb:#1f9d55;--bad:#d63a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+:root[data-palette=forest]{--band:#123524;--acc:#157347;--acc2:light-dark(#14713f,#7fd6a4);--acct:var(--acc2);--bg:light-dark(#ffffff,#08160f);--panel:light-dark(#eff6f1,#10251a);--line:light-dark(#d3e3d8,#234433);--code:light-dark(#f4f8f5,#0c1e15)}
+:root[data-palette=sunset]{--band:#4a1c0d;--acc:#c2410c;--acc2:light-dark(#a8400f,#ffb088);--acct:var(--acc2);--bg:light-dark(#ffffff,#1a0d08);--panel:light-dark(#fbf3ee,#2a160e);--line:light-dark(#ecdacf,#4d2c1e);--code:light-dark(#faf6f3,#22120b)}
+:root[data-palette=violet]{--band:#2e1458;--acc:#7c3aed;--acc2:light-dark(#6527c9,#c4a6ff);--acct:var(--acc2);--bg:light-dark(#ffffff,#100822);--panel:light-dark(#f5f1fc,#1c1036);--line:light-dark(#e0d6f1,#382559);--code:light-dark(#f8f6fc,#160c2b)}
+:root[data-palette=sepia]{--band:#4b3a26;--acc:#8a5a1c;--acc2:light-dark(#80511a,#e6bd80);--acct:var(--acc2);--bg:light-dark(#faf4e6,#1b1610);--panel:light-dark(#f2e8d2,#29221a);--line:light-dark(#dccdb0,#45392a);--code:light-dark(#f5ecd9,#221c14)}
+:root[data-palette=mono]{--band:#23272e;--acc:#5c6470;--acc2:light-dark(#444b56,#c3cad6);--acct:var(--acc2);--bg:light-dark(#ffffff,#0f1114);--panel:light-dark(#f3f4f6,#1a1d22);--line:light-dark(#dadde2,#343941);--code:light-dark(#f6f7f8,#15181c)}
+*{box-sizing:border-box;min-width:0}
+
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Rubik,Assistant,sans-serif;line-height:1.15;margin:1.4em 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-top:0}
+h3{font-size:21px;color:var(--acc2)}h4{font-size:18px}
+a{color:var(--acc2)}
+p,li{max-width:75ch}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:14px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{direction:ltr;text-align:left;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:start;vertical-align:top}
+th{background:var(--panel);font-family:Rubik,sans-serif;font-weight:500}
+.scroll{overflow-x:auto}
+header.top{background:var(--band);color:var(--bandink);padding:clamp(28px,5vw,64px) max(5vw,16px) clamp(24px,4vw,48px)}
+header.top p{color:rgba(255,255,255,.82);margin:.8em 0 0;font-size:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;max-width:1240px;margin:auto}
+.hero svg{width:100%;height:auto}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+aside#side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--panel);border-inline-end:1px solid var(--line)}
+.sidetitle{background:var(--band);color:#fff;font:700 19px Rubik,sans-serif;padding:16px 18px}
+nav.toc{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:3px}
+nav.toc a{text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:8px;font-size:15.5px;line-height:1.3;min-height:38px;display:flex;align-items:center;gap:8px}
+nav.toc a b{font:600 13px Rubik,sans-serif;color:var(--mute);min-width:1.6em}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--bg);outline:none}
+nav.toc a.on{background:var(--acc);color:#fff}nav.toc a.on b{color:#fff}
+main{max-width:1000px;width:100%;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+.view{display:none}.view.cur{display:block}
+#home header.top{margin:0 calc(-1*clamp(16px,3vw,40px));border-radius:0 0 14px 14px}
+.homego{padding:28px 0}
+.pn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:500 16px Rubik,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--panel);margin:0 0 18px}
+.pn:hover,.pn:focus-visible{border-color:var(--acc);outline:none}
+.pn.next{background:var(--acc);border-color:var(--acc);color:#fff;margin:28px 0 0;font-size:17px;padding:12px 20px}
+.pn.next:hover{filter:brightness(1.1)}
+#menu{display:none}
+section.ch{padding:clamp(20px,3vw,36px) 0 48px}
+.chhead{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.chnum{font-family:Rubik,sans-serif;font-weight:700;color:var(--acct);font-size:20px}
+.src{color:var(--mute);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--panel);border-radius:10px;padding:14px 16px}
+.card h4{margin-top:0}
+.trap{background:var(--warn);border-inline-start:4px solid var(--acc);border-radius:6px;padding:10px 14px;margin:12px 0}
+.trap b:first-child{color:var(--acc)}
+.key{background:var(--ok);border-inline-start:4px solid var(--okb);border-radius:6px;padding:10px 14px;margin:12px 0}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-inline-start:38px;margin:8px 0}
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--band);color:#fff;font:600 14px/26px Rubik,sans-serif;text-align:center}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:15px}
+.bar span:first-child{width:9em;flex:none}
+.bar i{display:block;height:18px;background:var(--acc2);border-radius:3px}
+.gantt{direction:ltr;display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0;font:600 13px Rubik,sans-serif}
+.gantt div{padding:6px 0;text-align:center;color:#fff;border-inline-end:1px solid rgba(255,255,255,.4)}
+.gA{background:#1d5fd1}.gB{background:#e0115f}.gC{background:#0f8a6a}.gD{background:#8a5a00}.gI{background:#8892a8}
+.practice{margin-top:26px;border-top:1px dashed var(--line);padding-top:6px}
+details.q{background:var(--panel);border-radius:10px;padding:10px 14px;margin:10px 0}
+details.q summary{cursor:pointer;font-weight:600;list-style:none;min-height:30px}
+details.q summary::before{content:"שאלה · ";color:var(--acc);font-family:Rubik,sans-serif}
+details.q[open] summary{margin-bottom:8px}
+details.q .ans{border-top:1px solid var(--line);padding-top:8px}
+details.q .ans::before{content:"פתרון";display:block;font:700 14px Rubik,sans-serif;color:var(--okb);margin-bottom:4px}
+.mcq{background:var(--panel);border-radius:10px;padding:12px 14px;margin:10px 0}
+.mcq p{margin:0 0 8px;font-weight:600}
+.mcq button{display:block;width:100%;text-align:start;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.mcq button:focus-visible{outline:2px solid var(--acc2)}
+.mcq button.right{background:var(--ok);border-color:var(--okb)}
+.mcq button.wrong{background:var(--warn);border-color:var(--bad)}
+.mcq .why{display:none;font-size:15px;color:var(--mute);margin-top:6px}
+.mcq.done .why{display:block}
+.look{border-top:1px solid var(--line);padding:10px 10px 0;display:grid;gap:8px}
+.modes{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.modes button{flex:1;border:0;background:var(--bg);color:var(--ink);font:500 14px Rubik,sans-serif;min-height:34px;cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--acc);color:#fff}
+.pals{display:flex;justify-content:space-between}
+.pals button{width:32px;height:32px;border-radius:50%;border:2px solid var(--panel);cursor:pointer;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--line)}
+.pals button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.look button:focus-visible{outline:2px solid var(--acc2);outline-offset:-2px}
+#score{margin:10px;background:var(--band);color:#fff;border-radius:10px;padding:9px 12px;font:500 14px Rubik,sans-serif;text-align:center}
+footer{padding:30px max(5vw,16px);color:var(--mute);font-size:14px;text-align:center}
+
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}
+aside#side{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,85vw);z-index:20;transform:translateX(100%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.3)}
+aside#side.open{transform:none}
+#menu{display:block;position:fixed;top:10px;inset-inline-start:10px;z-index:21;background:var(--band);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:500 15px Rubik,sans-serif;cursor:pointer}
+main{padding-top:56px}#home header.top{margin-top:-56px;padding-top:70px}}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<button id="menu" aria-expanded="false" aria-controls="side">☰ פרקים</button>
+<div class="layout">
+<aside id="side"><div class="sidetitle">מערכות הפעלה</div><nav class="toc" aria-label="פרקים"><a href="#home">פתיחה</a><a href="#intro"><b>1</b> מבוא ותהליכים</a><a href="#sched"><b>2</b> תזמון</a><a href="#procapi"><b>3</b> fork/exec/wait</a><a href="#mem"><b>4</b> ניהול זיכרון</a><a href="#paging"><b>5</b> Paging ו-TLB</a><a href="#swap"><b>6</b> Swapping</a><a href="#ex1"><b>7</b> תרגול: וירטואליזציה</a><a href="#threads"><b>8</b> חוטים</a><a href="#locks"><b>9</b> מנעולים</a><a href="#spinlocks"><b>10</b> ביצועי מנעולים</a><a href="#sync"><b>11</b> CV וסמפורים</a><a href="#deadlock"><b>12</b> Deadlock</a><a href="#multicpu"><b>13</b> ריבוי מעבדים</a><a href="#sync-ex"><b>14</b> תרגול מקביליות</a><a href="#io"><b>15</b> I/O ודיסקים</a><a href="#raid"><b>16</b> RAID</a><a href="#fs"><b>17</b> מערכת קבצים</a><a href="#crash"><b>18</b> קריסות ו-LFS</a><a href="#ssd"><b>19</b> SSD</a><a href="#cheat"><b>20</b> דף נוסחאות</a></nav><div class="look"><div class="modes" role="group" aria-label="מצב תצוגה"><button type="button" data-mode-set="">אוטומטי</button><button type="button" data-mode-set="light">בהיר</button><button type="button" data-mode-set="dark">כהה</button></div><div class="pals" role="group" aria-label="ערכת צבעים"><button type="button" data-palette-set="" title="כחול ומג'נטה" aria-label="כחול ומג'נטה" style="--a:#0b1f4b;--b:#e0115f"></button><button type="button" data-palette-set="forest" title="ירוק יער" aria-label="ירוק יער" style="--a:#123524;--b:#157347"></button><button type="button" data-palette-set="sunset" title="שקיעה" aria-label="שקיעה" style="--a:#4a1c0d;--b:#c2410c"></button><button type="button" data-palette-set="violet" title="סגול" aria-label="סגול" style="--a:#2e1458;--b:#7c3aed"></button><button type="button" data-palette-set="sepia" title="ספיה" aria-label="ספיה" style="--a:#f2e8d2;--b:#8a5a1c"></button><button type="button" data-palette-set="mono" title="אפור" aria-label="אפור" style="--a:#23272e;--b:#9aa2ae"></button></div></div><div id="score" aria-live="polite"></div></aside>
+<main>
+<section class="view" id="home"><header class="top">
+<div class="hero">
+<div>
+<h1>מערכות הפעלה: כל החומר למבחן</h1>
+<p>שלושה עמודי תווך: וירטואליזציה של המעבד והזיכרון, מקביליות, ושמירת מידע לאורך זמן. בכל פרק תמצאו הסבר, טבלאות השוואה, קוד, מלכודות מבחן ושאלות תרגול עם פתרון.</p>
+<p style="font-size:15px">איך ללמוד: קוראים פרק, עוצרים ב"מלכודות", פותרים את שאלות התרגול לפני שפותחים את הפתרון. מונה ההצלחות למטה סופר את שאלות הבחירה.</p>
+</div>
+<svg viewBox="0 0 420 300" role="img" aria-label="שכבות המחשב: תוכניות משתמש, גרעין מערכת ההפעלה וחומרה">
+<defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--band),#fff 12%)"/><stop offset="1" style="stop-color:var(--band)"/></linearGradient></defs>
+<rect x="10" y="10" width="400" height="280" rx="16" fill="url(#hg)" style="stroke:color-mix(in srgb,var(--band),#fff 22%)"/>
+<g font-family="Rubik,sans-serif" font-size="14" fill="#fff" text-anchor="middle">
+<rect x="30" y="28" width="110" height="52" rx="8" style="fill:color-mix(in srgb,var(--band),#fff 20%)"/><text x="85" y="59">shell</text>
+<rect x="155" y="28" width="110" height="52" rx="8" style="fill:color-mix(in srgb,var(--band),#fff 20%)"/><text x="210" y="52">process A</text><text x="210" y="70" font-size="11" style="fill:rgba(255,255,255,.82)">threads</text>
+<rect x="280" y="28" width="110" height="52" rx="8" style="fill:color-mix(in srgb,var(--band),#fff 20%)"/><text x="335" y="59">process B</text>
+<text x="210" y="100" font-size="12" style="fill:rgba(255,255,255,.82)">user mode · system call / trap ↓ · return-from-trap ↑</text>
+<line x1="30" x2="390" y1="110" y2="110" stroke-width="2" stroke-dasharray="6 5" style="stroke:var(--acc)"/>
+<rect x="30" y="122" width="360" height="86" rx="10" style="fill:var(--acc)"/>
+<text x="210" y="146" font-size="16" font-weight="700">kernel</text>
+<g font-size="12"><rect x="44" y="158" width="76" height="38" rx="6" style="fill:color-mix(in srgb,var(--acc),#000 22%)"/><text x="82" y="181">scheduler</text>
+<rect x="128" y="158" width="76" height="38" rx="6" style="fill:color-mix(in srgb,var(--acc),#000 22%)"/><text x="166" y="181">VM · TLB</text>
+<rect x="212" y="158" width="76" height="38" rx="6" style="fill:color-mix(in srgb,var(--acc),#000 22%)"/><text x="250" y="181">locks · CV</text>
+<rect x="296" y="158" width="80" height="38" rx="6" style="fill:color-mix(in srgb,var(--acc),#000 22%)"/><text x="336" y="181">file system</text></g>
+<g font-size="13"><rect x="30" y="222" width="110" height="50" rx="8" style="fill:color-mix(in srgb,var(--band),#fff 6%);stroke:color-mix(in srgb,var(--band),#fff 38%)"/><text x="85" y="252">CPU</text>
+<rect x="155" y="222" width="110" height="50" rx="8" style="fill:color-mix(in srgb,var(--band),#fff 6%);stroke:color-mix(in srgb,var(--band),#fff 38%)"/><text x="210" y="252">RAM · MMU</text>
+<rect x="280" y="222" width="110" height="50" rx="8" style="fill:color-mix(in srgb,var(--band),#fff 6%);stroke:color-mix(in srgb,var(--band),#fff 38%)"/><text x="335" y="252">disk · SSD</text></g>
+</g>
+</svg>
+</div>
+</header>
+<div class="homego"><a class="pn next" href="#intro">להתחיל: פרק 1. מבוא ותהליכים <span>←</span></a></div></section>
+<section class="ch view" id="intro"><a class="pn prev" href="#home"><span>→</span> חזרה לפתיחה</a><div class="chhead"><span class="chnum">פרק 1</span><h2>מבוא, תהליכים ו-Limited Direct Execution</h2></div>
+<p class="src">עמ' 1–16</p>
+<p>מערכת הפעלה היא שכבה שיושבת <b>בין תוכניות המשתמש לחומרה</b>. יש לה שני תפקידים: לנהל משאבים (זמן מעבד, זיכרון ודיסק), ולהציג <b>אבסטרקציות</b> (תהליך, מרחב כתובות וירטואלי, קובץ) שיוצרות אשליה שכל תוכנית מקבלת את המחשב לעצמה. הקורס מחולק לשלושה חלקים: <b>וירטואליזציה</b>, <b>מקביליות</b> ו-<b>אחסון</b> (persistence).</p>
+
+<div class="grid2">
+<div class="card"><h4>cpu.c: וירטואליזציה של המעבד</h4><p>מריצים <code>./cpu A &amp; ./cpu B &amp; …</code> ומקבלים A B C D A B… כאילו הכול רץ במקביל, למרות שיש מעבד אחד. מערכת ההפעלה מחליפה בין התהליכים מהר מאוד (<b>context switch</b>), וכל תהליך ממשיך בדיוק מהנקודה שבה הוא נעצר.</p></div>
+<div class="card"><h4>mem.c: וירטואליזציה של הזיכרון</h4><p>שני תהליכים מדפיסים <b>אותה כתובת</b> (0x80052a0), ובכל זאת כל אחד רואה ערך אחר. הסיבה: זו כתובת <b>וירטואלית</b>. לכל תהליך יש מרחב כתובות משלו, והחומרה מתרגמת כל גישה לכתובת פיזית.</p></div>
+<div class="card"><h4>threads.c: מקביליות</h4><p>שני חוטים מריצים <code>counter++</code> עשרה מיליון פעמים כל אחד. התוצאה קטנה מ-20M ושונה בכל ריצה, כי <code>counter++</code> הוא בעצם 3 פקודות מכונה: load, add, store. עם 10 לולאות זה כמעט אף פעם לא קורה, כי החוט הראשון מסיים לפני שהשני מתחיל.</p></div>
+<div class="card"><h4>Persistence</h4><p>ה-RAM <b>נדיף</b>: כשאין מתח, התוכן נמחק. מערכת הקבצים מציגה קבצים ותיקיות מעל מערך של בלוקים. <code>open</code>, <code>write</code> ו-<code>close</code> הן <b>קריאות מערכת</b>, לא פונקציות רגילות.</p></div>
+</div>
+
+<h3>Kernel ואירועים</h3>
+<p>ה-kernel הוא קוד שרץ בתגובה ל<b>אירועים</b>. ה-shell, למשל, הוא תוכנית משתמש רגילה ולא חלק מה-kernel. יש שני סוגי אירועים:</p>
+<ul>
+<li><b>Interrupt</b>: אירוע חיצוני ואסינכרוני, כמו מקלדת, דיסק או שעון.</li>
+<li><b>Trap</b>: אירוע סינכרוני שהמעבד עצמו יוצר, כמו חלוקה ב-0 או <b>קריאת מערכת</b>, שבה התוכנית גורמת לאירוע בכוונה.</li>
+</ul>
+
+<h3>תהליך ומרחב הכתובות שלו</h3>
+<p><b>תוכנית</b> היא קוד ונתונים סטטיים שיושבים בדיסק. <b>תהליך</b> הוא מופע רץ של תוכנית: אם מריצים תוכנית 4 פעמים, יש 4 תהליכים.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>סגמנט</th><th>מה יש בו</th><th>גודל</th><th>בין שני תהליכים של אותה תוכנית</th></tr></thead><tbody>
+<tr><td>Text (code)</td><td>פקודות המכונה</td><td>קבוע</td><td>זהה</td></tr>
+<tr><td>Data</td><td>משתנים גלובליים וקבועים</td><td>קבוע</td><td>אותו גודל, אבל הערכים יכולים להיות שונים</td></tr>
+<tr><td>Heap</td><td>הקצאות דינמיות (malloc)</td><td>גדל כלפי מטה ↓</td><td>שונה</td></tr>
+<tr><td>Stack</td><td>משתנים מקומיים, ארגומנטים, מסגרות של קריאות</td><td>גדל כלפי מעלה ↑</td><td>שונה</td></tr>
+</tbody></table></div>
+<div class="key">ה-heap וה-stack ממוקמים בשני קצוות מנוגדים, כדי שכל אחד מהם יוכל לגדול עד שהמקום הפנוי ביניהם נגמר.</div>
+<p>כשיוצרים תהליך, מערכת ההפעלה מקצה לו זיכרון, טוענת מהדיסק את ה-code וה-data, מקצה stack ו-heap, ואז קופצת ל-main.</p>
+<p><b>PCB</b> (Process Control Block) היא הרשומה של תהליך ב<b>טבלת התהליכים</b> שבתוך ה-kernel. יש בה: PID, מצב (state), תהליכים קשורים (למשל ההורה), הרגיסטרים שנשמרו (CPU context), מיקומי הזיכרון, והקבצים הפתוחים.</p>
+
+<h3>Limited Direct Execution</h3>
+<p>ב-<b>Direct execution</b> התהליך רץ ישירות על המעבד, וזה מהיר. אבל יש שתי בעיות: לתהליך יש גישה מלאה לחומרה, ואין דרך לקחת ממנו את המעבד. הפתרון הוא <b>ביט מצב</b> במעבד: <b>user mode</b> (פקודות מוגבלות) ו-<b>kernel mode</b> (הכול מותר). החומרה היא שאוכפת את ההגבלות, ולכן זה לא עולה זמן.</p>
+<h4>קריאת מערכת, שלב אחר שלב</h4>
+<ol class="steps">
+<li>התהליך קורא לפונקציית ספרייה ב-C.</li>
+<li>הספרייה שמה את הארגומנטים ואת <b>מספר קריאת המערכת</b> במקום מוסכם.</li>
+<li>הספרייה מבצעת את פקודת <b>trap</b> (ב-x86: <code>INT 0x80</code>).</li>
+<li>החומרה שומרת את הרגיסטרים, עוברת ל-kernel mode וקופצת ל-handler של ה-kernel.</li>
+<li>ה-kernel בודק שהבקשה תקינה ומבצע אותה.</li>
+<li>ה-kernel מבצע <b>return-from-trap</b>: המעבד חוזר ל-user mode וממשיך מאיפה שהתהליך עצר.</li>
+<li>הספרייה בודקת את התוצאה ומחזירה אותה לתוכנית.</li>
+</ol>
+<div class="trap">קריאת מערכת היא <b>לא</b> סתם קריאה לפונקציה. היא כוללת trap, החלפת מצב ושמירת רגיסטרים, ולכן היא <b>איטית יותר</b>.</div>
+
+<h4>איך מערכת ההפעלה מקבלת בחזרה את השליטה במעבד?</h4>
+<div class="grid2">
+<div class="card"><h4>Cooperative</h4><p>סומכים על התהליך שיחזיר את השליטה מעצמו: דרך קריאת מערכת, שגיאה, או <code>yield</code>. אם התהליך נכנס ללולאה אינסופית, אין מה לעשות חוץ מ-reboot.</p></div>
+<div class="card"><h4>Preemptive</h4><p><b>פסיקת שעון</b> (timer) קופצת כל פרק זמן קבוע, ומחזירה את השליטה ל-kernel בלי תלות במה שהתהליך עושה.</p></div>
+</div>
+<div class="trap"><b>שתי מלכודות:</b> (1) פסיקת שעון לא בהכרח גורמת ל-context switch. היא רק מחזירה את השליטה ל-kernel, והוא מחליט מה לעשות. (2) הפסיקה לא עוצרת פקודה באמצע: המעבד מסיים את הפקודה הנוכחית ורק אז בודק את ביט הפסיקה.</div>
+<h4>Context switch מ-A ל-B אחרי פסיקת שעון</h4>
+<ol class="steps">
+<li>החומרה שומרת את הרגיסטרים של A ועוברת ל-kernel mode.</li>
+<li>ה-scheduler מחליט להחליף ל-B.</li>
+<li>ה-kernel שומר את הרגיסטרים של A ב-PCB(A), ומשחזר את הרגיסטרים של B מתוך PCB(B).</li>
+<li>ה-kernel מבצע return-from-trap, והתהליך שממשיך לרוץ הוא <b>B</b>.</li>
+</ol>
+
+<h3>מצבי תהליך</h3>
+<svg viewBox="0 0 520 170" style="max-width:520px;width:100%;direction:ltr" role="img" aria-label="Process states">
+<g font-family="Rubik" font-size="14" text-anchor="middle">
+<rect x="20" y="20" width="120" height="40" rx="8" fill="none" stroke="currentColor"/><text x="80" y="45">Running</text>
+<rect x="380" y="20" width="120" height="40" rx="8" fill="none" stroke="currentColor"/><text x="440" y="45">Ready</text>
+<rect x="200" y="115" width="120" height="40" rx="8" fill="none" stroke="currentColor"/><text x="260" y="140">Blocked</text>
+<path d="M140 32 H380" stroke-width="2" marker-end="url(#ar)" style="stroke:var(--acc)"/><text x="260" y="26" font-size="12">descheduled</text>
+<path d="M380 50 H140" stroke-width="2" marker-end="url(#ar)" style="stroke:var(--acc)"/><text x="260" y="66" font-size="12">scheduled</text>
+<path d="M90 60 L200 125" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/><text x="110" y="105" font-size="12">I/O start</text>
+<path d="M320 125 L430 60" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/><text x="410" y="105" font-size="12">I/O done (interrupt)</text>
+</g>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--acc)"/></marker></defs>
+</svg>
+<p>יש גם את המצבים <b>created</b> (לפני Ready) ו-<b>terminated</b> (התהליך הסתיים אבל עוד לא נמחק מהטבלה, כלומר zombie). תהליך במצב Blocked <b>לא</b> עובר ישירות ל-Running: כשה-I/O מסתיים הוא עובר ל-Ready.</p>
+
+<div class="practice">
+<div class="mcq" data-a="2"><p>מה קורה מיד אחרי פסיקת שעון?</p>
+<button>מתבצע context switch בהכרח</button><button>הפקודה הנוכחית נעצרת באמצע</button><button>השליטה עוברת ל-kernel, והוא מחליט אם להחליף תהליך</button>
+<div class="why">הפסיקה רק מחזירה את השליטה ל-kernel. ההחלטה מה לעשות היא של ה-scheduler.</div></div>
+<div class="mcq" data-a="1"><p>שני מופעים של אותה תוכנית רצים במקביל. איזה סגמנט זהה לגמרי ביניהם, בגודל ובתוכן?</p>
+<button>Data</button><button>Text</button><button>Heap</button><button>Stack</button>
+<div class="why">הקוד זהה. ל-Data יש אותו גודל, אבל הערכים יכולים להשתנות בזמן הריצה.</div></div>
+<div class="mcq" data-a="0"><p>תהליך מחכה לקריאה מהדיסק, והקריאה מסתיימת. לאיזה מצב הוא עובר?</p>
+<button>Ready</button><button>Running</button><button>Terminated</button>
+<div class="why">הדיסק שולח פסיקה, והתהליך עובר מ-Blocked ל-Ready. מתי הוא ירוץ, יחליט ה-scheduler.</div></div>
+</div>
+<a class="pn next" href="#sched">פרק הבא: 2. תזמון <span>←</span></a></section>
+<section class="ch view" id="sched"><a class="pn prev" href="#intro"><span>→</span> פרק קודם: 1. מבוא ותהליכים</a><div class="chhead"><span class="chnum">פרק 2</span><h2>אלגוריתמי תזמון: FCFS עד Stride</h2></div>
+<p class="src">עמ' 17–25</p>
+<p><b>Job</b> הוא תהליך, <b>workload</b> הוא אוסף של jobs, ו-<b>scheduler</b> הוא האלגוריתם שמחליט מי ירוץ עכשיו. בפרק הזה מניחים מעבד אחד, ובהתחלה גם שזמני הריצה ידועים מראש.</p>
+<div class="key">
+<b>Turnaround</b> = T<sub>completion</sub> − T<sub>arrival</sub>: כמה זמן עבר מההגעה עד הסיום.<br>
+<b>Response</b> = T<sub>first run</sub> − T<sub>arrival</sub>: כמה זמן עבר עד ההרצה ה<b>ראשונה</b>. לא משנה לכמה חלקים התהליך התפצל אחר כך.
+</div>
+
+<h3>FCFS → SJF → SRTF</h3>
+<p><b>FCFS</b> מריץ לפי סדר ההגעה. A, B ו-C מגיעים ב-0, וכל אחד רץ 10, לכן הממוצע הוא (10+20+30)/3 = <b>20</b>. הבעיה היא <b>convoy effect</b>, ג'וב ארוך שמגיע ראשון:</p>
+<div class="gantt"><div class="gA" style="width:75%">A 0–60</div><div class="gB" style="width:12.5%">B</div><div class="gC" style="width:12.5%">C</div></div>
+<p>FCFS: (60+70+80)/3 = <b>70</b>. ב-<b>SJF</b>, שמריץ קודם את הג'וב הקצר: (10+20+80)/3 = <b>36.67</b>.</p>
+<div class="gantt"><div class="gB" style="width:12.5%">B</div><div class="gC" style="width:12.5%">C</div><div class="gA" style="width:75%">A 20–80</div></div>
+<p>SJF הוא <b>non-preemptive</b>, ולכן נכשל כש-A (60) מגיע ב-0, ו-B ו-C (10 כל אחד) מגיעים ב-10. ב-0 רק A קיים, אז הוא מתחיל ורץ עד הסוף: (60+60+70)/3 = <b>63.33</b>. <b>SRTF</b> הוא preemptive: כשמגיע ג'וב שנשאר לו פחות זמן, הוא מפסיק את הנוכחי:</p>
+<div class="gantt"><div class="gA" style="width:12.5%">A</div><div class="gB" style="width:12.5%">B</div><div class="gC" style="width:12.5%">C</div><div class="gA" style="width:62.5%">A 30–80</div></div>
+<p>(80+10+20)/3 = <b>36.67</b>, האופטימום מבחינת turnaround. זמני התגובה: A=0, B=0, C=10.</p>
+
+<h3>Round Robin</h3>
+<p>כל ג'וב רץ <b>quantum</b> אחד ואז עובר לסוף התור. לדוגמה: A, B ו-C, כל אחד צריך 5 שניות, וה-quantum הוא 1:</p>
+<div class="gantt"><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.67%">C</div><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.67%">C</div><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.67%">C</div><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.67%">C</div><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.66%">C</div></div>
+<p>Response: 0, 1, 2 (טוב). Turnaround: 13, 14, 15 (גרוע). Quantum קטן משפר את התגובה, אבל יותר context switches עולים יותר. Quantum גדול מקטין את התקורה, אבל התגובה איטית יותר. ההחלפה עולה גם בעקיפין, כי ה-cache וה-TLB מתקררים.</p>
+<div class="key"><b>Trade-off:</b> אלגוריתם שהוגן בחלוקת המעבד (RR) גרוע ב-turnaround. אלגוריתם שמנצח ב-turnaround (SJF/SRTF) גרוע ב-response.</div>
+
+<h3>שילוב I/O</h3>
+<p>A ו-B צריכים 30ms מעבד כל אחד, ו-A עושה I/O של 10ms אחרי כל 10ms ריצה. הפתרון: מתייחסים לכל פרץ CPU של A כאל <b>ג'וב נפרד</b> (A1, A2, A3). כך SRTF מריץ את B בזמן ש-A ממתין, ויש <b>overlap</b>:</p>
+<div class="gantt"><div class="gA" style="width:16.67%">A1</div><div class="gB" style="width:16.67%">B</div><div class="gA" style="width:16.67%">A2</div><div class="gB" style="width:16.67%">B</div><div class="gA" style="width:16.67%">A3</div><div class="gB" style="width:16.65%">B</div></div>
+<p>הכול מסתיים ב-60ms במקום 80ms.</p>
+
+<h3>MLFQ: כשלא יודעים כמה זמן ג'וב ירוץ</h3>
+<p>יש כמה תורים עם עדיפויות שונות. התזמון נקבע לפי <b>התור העליון שאינו ריק</b>, ובתוך תור מריצים RR. האלגוריתם <b>לומד מההתנהגות</b>: ג'וב שעושה הרבה I/O (אינטראקטיבי) נשאר למעלה, וג'וב שעסוק בעיקר בחישובים (CPU-bound) יורד למטה. העדיפויות האלה לא קשורות לעדיפות שהמשתמש קובע.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>חוק</th><th>תוכן</th></tr></thead><tbody>
+<tr><td>1</td><td>Priority(A) &gt; Priority(B) ⇒ A רץ</td></tr>
+<tr><td>2</td><td>עדיפות שווה ⇒ RR</td></tr>
+<tr><td>3</td><td>ג'וב חדש נכנס לתור העליון</td></tr>
+<tr><td>4</td><td>ג'וב שניצל את ה-<b>allotment</b> בתור הנוכחי, <b>במצטבר</b>, יורד תור. לא משנה כמה פעמים הוא ויתר על המעבד בדרך</td></tr>
+<tr><td>5</td><td>אחרי פרק זמן S: <b>priority boost</b>, כל הג'ובים עוברים לתור העליון</td></tr>
+</tbody></table></div>
+<div class="grid2">
+<div class="card"><h4>הבעיות בגרסה הראשונה</h4><p>(1) <b>הרעבה</b>: הרבה ג'ובים אינטראקטיביים תופסים את כל זמן המעבד. (2) <b>Gaming</b>: ג'וב מבצע I/O קצר רגע לפני שנגמר לו ה-quantum, וכך נשאר למעלה לנצח. (3) ג'וב שהפך עם הזמן לאינטראקטיבי לא עולה בחזרה.</p></div>
+<div class="card"><h4>מה פותר כל בעיה</h4><p>חוק 5 (boost) פותר את 1 ואת 3. חוק 4 (ספירה מצטברת) פותר את 2. <b>Tuning</b>: בתורים הגבוהים quantum קצר, ובתורים הנמוכים quantum ארוך.</p></div>
+</div>
+
+<h3>Proportional share</h3>
+<p>המטרה כאן היא <b>הוגנות</b>: שכל ג'וב יקבל אחוז מוגדר מזמן המעבד, בלי להתייחס ל-response או ל-turnaround.</p>
+<h4>Lottery</h4>
+<p>A מקבל 150 כרטיסים ו-B מקבל 50, ולכן בממוצע A מקבל 75% מהזמן ו-B מקבל 25%. בכל החלטה מגרילים כרטיס ועוברים על הרשימה עם מונה מצטבר. בדוגמה: A(1), B(1), C(100), D(200), E(100). אם יצא הכרטיס 120: אחרי A המונה הוא 1, אחרי B הוא 2, אחרי C הוא 102, ואחרי D הוא 302 ≥ 120, לכן <b>D</b> רץ.</p>
+<p>ההוגנות נמדדת כיחס בין זמני הסיום של שני ג'ובים זהים. ככל שהיחס קרוב יותר ל-1 ההוגנות טובה יותר, והיא משתפרת ככל ש<b>הג'ובים ארוכים יותר</b> (חוק המספרים הגדולים). מנגנונים נוספים: <b>ticket transfer</b> (ג'וב מעביר כרטיסים לג'וב אחר) ו-<b>ticket inflation</b> (ג'וב מגדיל זמנית את מספר הכרטיסים שלו).</p>
+<h4>Stride: גרסה דטרמיניסטית</h4>
+<p>stride = L / tickets. בכל החלטה מריצים את הג'וב עם ה-<b>pass הקטן ביותר</b>, ומוסיפים ל-pass שלו את ה-stride שלו. בדוגמה A, B ו-C מקבלים 100, 50 ו-250 כרטיסים, ועם L=10,000 ה-strides הם 100, 200 ו-40.</p>
+<div class="scroll"><table><thead><tr><th>A pass</th><th>B pass</th><th>C pass</th><th>רץ</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>A</td></tr><tr><td>100</td><td>0</td><td>0</td><td>B</td></tr><tr><td>100</td><td>200</td><td>0</td><td>C</td></tr><tr><td>100</td><td>200</td><td>40</td><td>C</td></tr><tr><td>100</td><td>200</td><td>80</td><td>C</td></tr><tr><td>100</td><td>200</td><td>120</td><td>A</td></tr><tr><td>200</td><td>200</td><td>120</td><td>C</td></tr><tr><td>200</td><td>200</td><td>160</td><td>C</td></tr><tr><td>200</td><td>200</td><td>200</td><td>…</td></tr>
+</tbody></table></div>
+<div class="trap"><b>Lottery לעומת Stride:</b> stride מדויק גם על טווח קצר, אבל הוא מחזיק <b>מצב גלובלי</b>. אם ג'וב חדש מצטרף עם pass=0, הוא ישלוט במעבד לתקופה ארוכה. ב-lottery אין מצב גלובלי, ולכן קל להוסיף ג'ובים.</div>
+
+<div class="practice">
+<details class="q"><summary>A, B ו-C מגיעים בזמן 0 וזמני הריצה שלהם 30, 10 ו-20. חשבו את ה-turnaround וה-response הממוצעים ב-FCFS (לפי הסדר A, B, C), ב-SJF וב-RR עם quantum=10.</summary><div class="ans">
+<p><b>FCFS:</b> הסיומים ב-30, 40 ו-60, אז turnaround = (30+40+60)/3 = 43.3. Response = (0+30+40)/3 = 23.3.</p>
+<p><b>SJF</b> (הסדר B, C, A): הסיומים ב-10, 30 ו-60, אז turnaround = 33.3. Response = (0+10+30)/3 = 13.3.</p>
+<p><b>RR(10):</b> הסדר A B C A C A. B מסיים ב-20, C ב-50 ו-A ב-60, אז turnaround = (60+20+50)/3 = 43.3. Response = (0+10+20)/3 = 10.</p></div></details>
+<div class="mcq" data-a="2"><p>תהליך מבצע I/O קצר אחרי 99% מכל quantum. איזה חוק של MLFQ מונע ממנו להישאר בתור העליון?</p>
+<button>Priority boost</button><button>RR בתוך התור</button><button>ספירה מצטברת של ה-allotment</button>
+<div class="why">חוק 4: הזמן נספר במצטבר, בלי קשר לכמה פעמים הג'וב ויתר על המעבד.</div></div>
+<div class="mcq" data-a="0"><p>באיזו מערכת lottery הוגן יותר?</p>
+<button>כשהג'ובים ארוכים</button><button>כשהג'ובים קצרים</button><button>אין הבדל</button>
+<div class="why">ככל שיש יותר הגרלות, החלוקה בפועל מתקרבת לחלוקה המצופה.</div></div>
+</div>
+<a class="pn next" href="#procapi">פרק הבא: 3. fork/exec/wait <span>←</span></a></section>
+<section class="ch view" id="procapi"><a class="pn prev" href="#sched"><span>→</span> פרק קודם: 2. תזמון</a><div class="chhead"><span class="chnum">פרק 3</span><h2>Process API: fork, wait, exec, זומבים וסיגנלים</h2></div>
+<p class="src">עמ' 26–37</p>
+<p><b>POSIX</b> הוא סטנדרט של קריאות מערכת, וכל מערכת הפעלה שתומכת בו יכולה לממש אותן איך שהיא רוצה. התהליכים מסודרים ב<b>עץ</b> שהשורש שלו הוא <b>init</b> (pid=1). <code>getpid()</code> מחזיר את ה-PID של התהליך, ו-<code>getppid()</code> מחזיר את ה-PID של ההורה.</p>
+
+<h3>fork()</h3>
+<p><code>fork</code> יוצרת <b>עותק</b> של התהליך שקרא לה (מאחורי הקלעים היא עטיפה של <code>clone</code>). שני העותקים ממשיכים לרוץ <b>מהשורה שאחרי fork</b>. יש ביניהם רק שני הבדלים: ל-child יש PID משלו, ו-fork מחזירה ערך שונה בכל אחד מהם.</p>
+<div class="key">fork מחזירה <b>אצל ה-parent</b> את ה-PID של ה-child, <b>אצל ה-child</b> את הערך 0, ו<b>במקרה של כישלון</b> את הערך −1 (ואז לא נוצר תהליך). כמעט כל קריאת מערכת מחזירה −1 כשהיא נכשלת.</div>
+<pre><code>int rc = fork();
+if (rc &lt; 0)       { fprintf(stderr, "fork failed\n"); exit(1); }
+else if (rc == 0) { printf("child of %d (pid:%d)\n", getppid(), getpid()); }
+else              { printf("parent of %d (pid:%d)\n", rc, getpid()); }</code></pre>
+<p><b>Copy-on-write:</b> אחרי fork הזיכרון לא מועתק מיד. ה-parent וה-child חולקים אותו, ודף מועתק רק ברגע שאחד מהם כותב אליו.</p>
+<div class="trap"><b>שתי מלכודות:</b> (1) סדר ההדפסות <b>לא דטרמיניסטי</b>, כי אי אפשר לדעת מי ירוץ קודם. (2) אם ה-parent מסתיים לפני ה-child, ה-child הופך ל"יתום" ומאומץ על ידי <b>init</b>, ולכן <code>getppid()</code> יחזיר אצלו 1.</div>
+
+<h4>תרגילי "peculiar"</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>קוד</th><th>תשובה</th><th>למה</th></tr></thead><tbody>
+<tr><td><code>fork(); fork(); printf</code></td><td>4 הדפסות</td><td>כל fork מכפיל את מספר התהליכים: 2², כלומר n קריאות ל-fork יוצרות 2<sup>n</sup> תהליכים</td></tr>
+<tr><td><code>pid=fork(); if(pid) fork(); fork(); printf</code></td><td>6</td><td>רק ה-parent נכנס ל-if, אז אחרי שתי השורות הראשונות יש 3 תהליכים. ה-fork האחרון מכפיל: 3×2 = 6</td></tr>
+<tr><td><code>fork(); if(fork()) fork(); fork();</code></td><td>12 תהליכים</td><td>אחרי השורה הראשונה יש 2. בתנאי של ה-if כל אחד מהם יוצר child, אז יש 4. שני ה-parents (שקיבלו ערך שונה מ-0) נכנסים ל-if ויוצרים עוד 2, אז יש 6. ה-fork האחרון מכפיל: 12</td></tr>
+<tr><td><code>x=0; if(fork()){sleep(5); print x} else x+=3;</code></td><td>0</td><td>ל-child יש <b>עותק</b> משלו של x, ולכן השינוי שלו לא משפיע על ה-parent</td></tr>
+<tr><td>אותו קוד, אבל ה-print נמצא אחרי ה-if</td><td>בדרך כלל "3" ואז "0", אבל זה לא מובטח</td><td>גם <code>sleep</code> לא מבטיח סדר מסוים</td></tr>
+<tr><td><code>fork(); printf("hello\n")</code>: האם יכול לצאת "hehellollo"?</td><td>תיאורטית כן</td><td>בפועל זה נדיר, כי printf כותבת לבאפר ומוציאה שורה שלמה בבת אחת</td></tr>
+</tbody></table></div>
+
+<h3>wait / waitpid</h3>
+<p><code>wait(NULL)</code> חוסם את ה-parent עד ש<b>child כלשהו</b> מסתיים, ומחזיר −1 אם אין לו children. <code>waitpid(pid, NULL, 0)</code> מחכה ל-child מסוים. אפשר לחכות <b>רק לתהליכים שהם children</b>. כדי לחכות לכל ה-children: <code>while (wait(NULL) != -1);</code>. אחרי wait הסדר דטרמיניסטי: בדוגמה למעלה, עם wait, הפלט תמיד יהיה "3" ואז "0".</p>
+
+<h3>exec</h3>
+<p><code>execvp(prog, argv)</code> מחליפה את כל תוכן התהליך, כלומר את הקוד והזיכרון, בתוכנית אחרת. ה-PID נשאר אותו PID. <b>אם exec מצליחה, היא לא חוזרת</b>, כך שקוד שנמצא אחריה רץ רק אם היא נכשלה. ב-argv, האיבר הראשון הוא שם התוכנית והאחרון הוא <code>NULL</code>.</p>
+<pre><code>// כך עובד shell
+while (1) {
+  char **args = read_user();
+  pid_t rc = fork();
+  if (rc == 0) { /* redirection וכו' */ execvp(args[0], args); }
+  else if (!background) waitpid(rc, NULL, 0);    // עם &amp; לא מחכים
+}</code></pre>
+<p>למה צריך גם fork וגם exec? כי בין שתי הקריאות ה-shell יכול להכין את ה-child, למשל לבצע הפניית קלט/פלט (redirection), בלי לשנות שום דבר בתוכנית שתרוץ.</p>
+
+<h3>זומבים</h3>
+<p><b>זומבי</b> הוא תהליך שהסתיים, אבל הרשומה שלו בטבלת התהליכים עדיין קיימת כי אף אחד לא קרא עליו wait. ב-<code>ps</code> הוא מופיע כ-<b>defunct</b>. wait לא רק מחכה ל-child, היא גם <b>מפנה</b> את הרשומה שלו. מערכת ההפעלה לא מפנה זומבים בעצמה, כי ה-parent עשוי עוד לקרוא wait.</p>
+<div class="grid2">
+<div class="card"><h4>דרכים למנוע זומבים</h4><ol><li>לקרוא <code>wait</code> על כל child.</li><li>ה-parent מסתיים (או שהורגים אותו עם <code>kill -9</code>). אז init מאמץ את ה-children ומפנה אותם.</li><li>handler ל-<b>SIGCHLD</b> שקורא wait.</li><li><code>SIG_IGN</code> על SIGCHLD: מערכת ההפעלה פשוט לא יוצרת זומבים.</li><li>ה-shell קורא מדי פעם ל-wait שלא חוסם (non-blocking).</li></ol></div>
+<div class="card"><h4>Signals</h4><p>סיגנלים הם "אירועים" שנשלחים לתהליך. <b>הם לא פסיקות</b>: פסיקה מטופלת ב-kernel, וסיגנל מטופל אצל התהליך. לכל תהליך יש טבלת handlers (בתוך ה-kernel), ו-<b>child יורש אותה ב-fork</b>.</p>
+<p>SIGINT נשלח כשלוחצים Ctrl+C. SIGSEGV נשלח בגישה לא חוקית לזיכרון. SIGCHLD נשלח כש-child מסתיים. SIGKILL הוא signal מספר 9.</p></div>
+</div>
+<div class="trap">אי אפשר לתפוס, לשנות או להתעלם מ-<b>SIGKILL</b> ומ-<b>SIGSTOP</b>. הפקודה <code>kill(pid, sig)</code> שולחת <b>כל</b> סיגנל, לא רק SIGKILL.</div>
+<pre><code>void handler(int sig) {                 // חתימה: void f(int)
+  if (sig == SIGCHLD) wait(NULL);
+}
+struct sigaction act;
+sigemptyset(&amp;act.sa_mask);
+act.sa_handler = handler;               // או SIG_IGN
+act.sa_flags = 0;
+sigaction(SIGCHLD, &amp;act, NULL);         // הפרמטר השלישי שומר את ה-handler הקודם (אפשר NULL)</code></pre>
+
+<div class="practice">
+<details class="q"><summary>כמה תהליכים יש בסך הכול (כולל התהליך המקורי) אחרי <code>for (i=0;i&lt;3;i++) fork();</code>? וכמה אחרי <code>for (i=0;i&lt;3;i++) if (fork()==0) break;</code>?</summary><div class="ans">בלולאה הראשונה כל תהליך ממשיך את הלולאה, ולכן יש 2³ = <b>8</b> תהליכים. בלולאה השנייה כל child יוצא מהלולאה מיד, ורק התהליך המקורי ממשיך לקרוא ל-fork, אז יש 1+3 = <b>4</b> תהליכים.</div></details>
+<div class="mcq" data-a="1"><p>child קורא ל-<code>execvp("ls", args)</code> והקריאה מצליחה. מה קורה ל-printf שבא אחריה?</p>
+<button>הוא מודפס אחרי ש-ls מסתיים</button><button>הוא לעולם לא רץ</button><button>הוא מודפס לפני ls</button>
+<div class="why">exec מחליפה את כל תוכן התהליך ולא חוזרת.</div></div>
+<div class="mcq" data-a="2"><p>parent רץ בלולאה אינסופית, וה-child שלו הסתיים. מה המצב של ה-child?</p>
+<button>הוא נמחק מיד</button><button>הוא מאומץ על ידי init</button><button>הוא זומבי (defunct)</button>
+<div class="why">ה-parent עדיין חי ולא קרא wait, ולכן הרשומה של ה-child נשארת בטבלה.</div></div>
+</div>
+<a class="pn next" href="#mem">פרק הבא: 4. ניהול זיכרון <span>←</span></a></section>
+<section class="ch view" id="mem"><a class="pn prev" href="#procapi"><span>→</span> פרק קודם: 3. fork/exec/wait</a><div class="chhead"><span class="chnum">פרק 4</span><h2>ניהול זיכרון פנוי, Base &amp; Bounds וסגמנטציה</h2></div>
+<p class="src">עמ' 38–44</p>
+<h3>איפה נמצא כל משתנה?</h3>
+<pre><code>int x;                         // Data
+int main() {                   // main: Text
+  int y;                       // Stack
+  int *z = malloc(sizeof(int));// z עצמו: Stack · *z: Heap
+}</code></pre>
+<div class="trap">המצביע <code>z</code> נמצא ב-<b>stack</b>, כי הוא משתנה מקומי. הזיכרון ש-<code>z</code> מצביע אליו, <code>*z</code>, נמצא ב-<b>heap</b>.</div>
+
+<h3>ניהול זיכרון פנוי: free list</h3>
+<p>כשכל הבלוקים באותו גודל, הניהול פשוט: מחזיקים רשימה מקושרת של הבלוקים הפנויים, וה<b>רשימה עצמה שמורה בתוך הזיכרון הפנוי</b>, כך שמחוץ לו צריך רק מצביע לראש שלה. כשהגדלים משתנים, כל איבר ברשימה צריך לשמור כתובת וגודל, ומופיעות שתי פעולות:</p>
+<div class="grid2">
+<div class="card"><h4>Split</h4><p>ביקשו 12KB ויש חור פנוי של 15KB. מחלקים אותו: 12KB נותנים למבקש, ו-3KB חוזרים לרשימה.</p></div>
+<div class="card"><h4>Coalesce</h4><p>כשמשחררים בלוק, מאחדים אותו עם בלוקים פנויים שצמודים אליו. שלושה בלוקים צמודים של 5, 10 ו-5 הופכים לבלוק אחד של 20.</p></div>
+</div>
+<p><b>Header:</b> <code>free(p)</code> לא מקבל את הגודל, ולכן ה-allocator צריך לזכור אותו. אם ביקשו 100 בתים, מקצים 108: ב-8 הבתים הראשונים (ה-header) נשמר הגודל, והמבקש מקבל מצביע לבית התשיעי. בזמן <code>free</code> קוראים את ה-header שנמצא בדיוק לפני המצביע.</p>
+<div class="key"><b>פרגמנטציה חיצונית:</b> בסך הכול יש מספיק זיכרון פנוי, אבל הוא מפוצל לחתיכות לא רציפות, ולכן אי אפשר לענות על בקשה גדולה. <b>פרגמנטציה פנימית:</b> המבקש קיבל יותר ממה שביקש, והעודף מבוזבז בתוך הבלוק.</div>
+
+<h3>איזה בלוק פנוי לבחור?</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>שיטה</th><th>בוחרת</th><th>ביצועים</th><th>פרגמנטציה</th></tr></thead><tbody>
+<tr><td><b>Best fit</b></td><td>את הבלוק הקטן ביותר שמספיק</td><td>איטית, סורקת את כל הרשימה</td><td>טובה יחסית</td></tr>
+<tr><td><b>Worst fit</b></td><td>את הבלוק הגדול ביותר</td><td>איטית, סורקת את כל הרשימה</td><td>גרועה: מפרקת בלוקים גדולים להרבה חלקים קטנים</td></tr>
+<tr><td><b>First fit</b></td><td>את הבלוק הראשון שמספיק</td><td>מהירה</td><td>בינונית, אבל בלוקים קטנים מצטברים בתחילת הרשימה</td></tr>
+<tr><td><b>Next fit</b></td><td>כמו first fit, אבל ממשיכה מהמקום שבו עצרה בפעם הקודמת</td><td>מהירה</td><td>מפזרת את ההקצאות על פני הרשימה. <b>זו השיטה הנפוצה כיום</b></td></tr>
+</tbody></table></div>
+<div class="grid2">
+<div class="card"><h4>Segregated list (slab)</h4><p>שומרים אזור זיכרון מיוחד, slab, שמחולק לחתיכות בגודל קבוע שמתאים לאובייקטים שמבקשים לעיתים קרובות (למשל מבני נתונים של ה-kernel). בקשה בגודל המתאים מקבלת חתיכה מה-slab מיד, וכל בקשה אחרת עוברת ל-allocator הרגיל.</p></div>
+<div class="card"><h4>Buddy allocation</h4><p>מחלקים את הזיכרון שוב ושוב לחצאים עד שמגיעים לחזקה של 2 הקטנה ביותר שמספיקה. למשל, בקשה ל-7KB מזיכרון של 64KB: 64 → 32 → 16 → 8. הכתובות של שני "buddies" נבדלות <b>בביט אחד</b>, ולכן coalesce קל: בשחרור בודקים את ה-buddy, ואם גם הוא פנוי מאחדים. <b>החיסרון: פרגמנטציה פנימית</b> (ביקשו 7KB וקיבלו 8KB).</p></div>
+</div>
+
+<h3>וירטואליזציה של הזיכרון: המטרות</h3>
+<p>במחשב יש 8GB של RAM ו-335 תהליכים, וכל אחד מהם "רואה" מרחב כתובות של 4GB. כדי שזה יעבוד צריך <b>שקיפות</b> (הקוד של התהליך לא יודע שהזיכרון וירטואלי), <b>יעילות</b> (התרגום נעשה בחומרה, ב-<b>MMU</b>) ו<b>הגנה</b> (תהליך לא יכול לגשת לזיכרון של תהליך אחר).</p>
+
+<h3>Base &amp; Bounds</h3>
+<pre><code>if (VA &lt; bounds)  PA = base + VA;
+else              exception → SIGSEGV</code></pre>
+<p>ה-base וה-bounds של כל תהליך שמורים ב-PCB שלו, וגם ב<b>רגיסטרים של ה-MMU</b>. ב-context switch מערכת ההפעלה טוענת לרגיסטרים את הערכים של התהליך החדש. אפשר לשנות את הרגיסטרים האלה <b>רק ב-kernel mode</b>.</p>
+<div class="trap">Base &amp; Bounds שקוף, מהיר ומגן על התהליכים, אבל <b>מבזבז זיכרון</b>: כל השטח הריק שבין ה-heap ל-stack תופס זיכרון פיזי.</div>
+
+<h3>סגמנטציה</h3>
+<p>במקום זוג base/bounds אחד לתהליך, יש זוג נפרד לכל סגמנט (code, heap, stack), וכל סגמנט יכול לשבת במקום אחר בזיכרון הפיזי.</p>
+<div class="scroll"><table><thead><tr><th>Segment</th><th>Base</th><th>Size</th><th>Grows +</th><th>Protection</th></tr></thead><tbody>
+<tr><td>Code</td><td>32K</td><td>2K</td><td>1</td><td>R-X</td></tr>
+<tr><td>Heap</td><td>34K</td><td>3K</td><td>1</td><td>R-W</td></tr>
+<tr><td>Stack</td><td>28K</td><td>2K</td><td>0 (גדל כלפי מטה: מ-28K עד 26K)</td><td>R-W</td></tr>
+</tbody></table></div>
+<p>בגלל שסגמנט הקוד הוא Read-Execute בלבד, שני תהליכים של אותה תוכנית יכולים <b>לחלוק</b> אותו. כשתהליך ניגש לכתובת מחוץ לגבולות הסגמנט, נוצר <b>segmentation fault</b>: ה-MMU מודיע ל-kernel, וה-kernel שולח לתהליך SIGSEGV.</p>
+<p><b>Compaction:</b> כשהזיכרון מתפצל לחורים קטנים, אפשר לעצור את כל התהליכים, להזיז את הסגמנטים כך שיהיו צמודים, ולעדכן את טבלאות ה-base. זה שקוף לתהליכים, אבל <b>יקר מאוד</b>: עם 300 תהליכים של 500MB כל אחד, צריך להעתיק כמויות עצומות של זיכרון. הפתרון שמונע את כל זה הוא <b>Paging</b>, הנושא של הפרק הבא.</p>
+
+<div class="practice">
+<details class="q"><summary>ברשימה יש חורים פנויים בגדלים 10, 15 ו-25, ומגיעה בקשה ל-12. איזה חור תבחר כל אחת מהשיטות best, worst ו-first fit?</summary><div class="ans">Best fit בוחרת את 15, ונשאר חור של 3. Worst fit בוחרת את 25, ונשאר חור של 13. First fit בוחרת את 15, כי זה החור הראשון שמספיק (10 קטן מדי).</div></details>
+<details class="q"><summary>Base=16KB ו-Bounds=4KB. לאיזו כתובת פיזית מתורגמות הכתובות הווירטואליות 1000, 4095 ו-4096?</summary><div class="ans">1000 מתורגמת ל-16384+1000 = 17384. 4095 מתורגמת ל-20479. 4096 גורמת לחריגה, כי 4096 לא קטן מ-4096.</div></details>
+<div class="mcq" data-a="1"><p>איזה סוג פרגמנטציה יש ב-Buddy allocation?</p>
+<button>חיצונית בעיקר</button><button>פנימית</button><button>אין פרגמנטציה</button>
+<div class="why">הגודל מעוגל כלפי מעלה לחזקה של 2, והעודף מבוזבז בתוך הבלוק.</div></div>
+</div>
+<a class="pn next" href="#paging">פרק הבא: 5. Paging ו-TLB <span>←</span></a></section>
+<section class="ch view" id="paging"><a class="pn prev" href="#mem"><span>→</span> פרק קודם: 4. ניהול זיכרון</a><div class="chhead"><span class="chnum">פרק 5</span><h2>Paging, טבלאות דפים מרובות רמות ו-TLB</h2></div>
+<p class="src">עמ' 44–55</p>
+<p>ב-paging מחלקים את מרחב הכתובות הווירטואלי ל<b>דפים</b> (pages) בגודל קבוע, ואת הזיכרון הפיזי ל<b>מסגרות</b> (frames) באותו גודל. כל דף יכול להיות בכל מסגרת, ודף שהתהליך לא משתמש בו לא מקבל מסגרת בכלל. כיוון שכל היחידות באותו גודל, אין פרגמנטציה חיצונית ואין צורך ב-compaction.</p>
+
+<h3>פירוק כתובת</h3>
+<div class="key">
+offset bits = log₂(page size) · VPN bits = log₂(#virtual pages) = VA bits − offset bits<br>
+PFN bits = log₂(#frames) = PA bits − offset bits · <b>ה-offset מועתק מהכתובת הווירטואלית לפיזית בלי שינוי</b>
+</div>
+<p><b>דוגמה:</b> מרחב כתובות של 64KB (כתובת של 16 ביט), דפים של 16KB (offset של 14 ביט), ולכן VPN של 2 ביט. ה-RAM הוא 128KB, כלומר 8 מסגרות ו-PFN של 3 ביט. נתרגם את הכתובת הווירטואלית 33K = 33792:</p>
+<pre><code>VA = 10 | 00 0100 0000 0000   → VPN = 2, offset = 33792 − 2·16384 = 1024
+PT[2] = 5                     → PA = 101 | 00 0100 0000 0000 = 5·16384 + 1024 = 82944 (81K)</code></pre>
+<p class="src">בשקף ה-PFN מצויר כ-110. זו טעות: הערך הנכון הוא 101, כלומר 5.</p>
+
+<h3>PTE: רשומה בטבלת הדפים</h3>
+<p>לכל תהליך יש טבלת דפים משלו ששמורה ב-kernel, ולה רגיסטר שמצביע לתחילתה. בטבלה <b>לינארית</b> ה-VPN משמש כאינדקס. כל רשומה (PTE) מכילה את ה-PFN ועוד כמה ביטים. גודל ה-PTE מעוגל לחזקה של 2, ולכן חלק מהביטים בו לא בשימוש.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ביט</th><th>משמעות</th></tr></thead><tbody>
+<tr><td><b>Valid</b></td><td>האם הדף בכלל שייך לתהליך. גישה לדף שאינו valid גורמת ל-trap, ובסוף ל-SIGSEGV</td></tr>
+<tr><td><b>Protection</b> (R/W/X)</td><td>הרשאות: דפי קוד הם read-only, ואילו stack ו-heap ניתנים לכתיבה</td></tr>
+<tr><td><b>Present</b></td><td>האם הדף נמצא ב-RAM (1) או ב-swap בדיסק (0)</td></tr>
+<tr><td><b>Dirty</b></td><td>האם הדף שונה מאז שנטען לזיכרון</td></tr>
+<tr><td><b>Reference / Accessed</b></td><td>האם ניגשו לדף לאחרונה (אלגוריתם Clock משתמש בביט הזה)</td></tr>
+</tbody></table></div>
+<div class="trap">אי אפשר לחשב את גודל ה-PTE רק מגודל הזיכרון ה<b>וירטואלי</b>. הוא נקבע לפי מספר המסגרות, כלומר לפי גודל ה<b>זיכרון הפיזי</b>. למשל, 2²⁰ מסגרות דורשות PFN של 20 ביט, ועם הביטים הנוספים ה-PTE יהיה 32 ביט.</div>
+
+<h3>שתי הבעיות של טבלה לינארית</h3>
+<p>במערכת 32 ביט עם דפים של 4KB, ה-offset הוא 12 ביט וה-VPN הוא 20 ביט, כלומר 2²⁰ דפים. עם PTE של 4B, גודל הטבלה הוא <b>4MB לכל תהליך</b>, וצריך להקצות אותם ברצף. 100 תהליכים צורכים 400MB רק לטבלאות דפים.</p>
+<p>הבעיה השנייה: כל גישה לזיכרון דורשת <b>שתי</b> גישות פיזיות, אחת לטבלת הדפים ואחת לנתון עצמו. דפים גדולים יותר מקטינים את הטבלה, אבל מגדילים את הפרגמנטציה הפנימית.</p>
+
+<h3>טבלת דפים מרובת רמות</h3>
+<p>מחלקים את טבלת הדפים ל<b>חלקים בגודל דף</b>, ומוסיפים <b>page directory</b>: טבלה שבה כל רשומה (PDE) מצביעה לחלק אחד. אם כל ה-PTEs בחלק מסוים אינם valid, החלק לא מוקצה בכלל, וה-PDE שלו מסומן valid=0.</p>
+<ol class="steps">
+<li>מספר הרשומות בדף = page size / PTE size. הלוג של המספר הזה הוא מספר הביטים של <b>PT index</b>.</li>
+<li>הביטים שנשארו ב-VPN הם <b>PD index</b>. אם ה-directory עצמו גדול מדף, מחלקים גם אותו ומוסיפים רמה.</li>
+<li>הסדר בכתובת, משמאל לימין: <code>PD index | PT index | offset</code>.</li>
+</ol>
+<p><b>דוגמה:</b> מרחב כתובות של 16KB (14 ביט), דפים של 32B (offset של 5 ביט), PTE של 2B. לכן יש 512 דפים (VPN של 9 ביט) ו-16 רשומות בכל דף (PT index של 4 ביט), כלומר 32 חלקים (PD index של 5 ביט). נתרגם את הכתובת 6362:</p>
+<pre><code>6362 = 01100 | 0110 | 11010     → PDI = 12, PTI = 6, offset = 26   (VPN = 198)
+PD[12] → חלק 12 של הטבלה → PT[6] = PFN 182
+PA = 182·32 + 26 = 5850</code></pre>
+<p><b>דוגמה עם 3 רמות:</b> מרחב כתובות של 1GB, דפים של 512B (offset של 9 ביט), PTE של 4B, כלומר 128 רשומות בדף. לכן ה-VPN הוא 21 ביט וה-PT index הוא 7 ביט. ל-directory נשארים 14 ביט, כלומר 16K רשומות, שתופסות 128 דפים. מחלקים גם אותו לשתי רמות של 7 ביט: <code>PD0(7) | PD1(7) | PT(7) | offset(9)</code>.</p>
+<div class="trap">טבלה מרובת רמות חוסכת <b>מקום</b> אבל עולה ב<b>זמן</b>. ב-TLB miss, טבלה עם k רמות דורשת k+1 גישות לזיכרון לכל גישה וירטואלית: k גישות לטבלאות ועוד גישה אחת לנתון.</div>
+
+<h3>TLB</h3>
+<p>ה-TLB הוא <b>מטמון של תרגומים</b> שנמצא בחומרה, בתוך ה-MMU, והוא מהיר מאוד. ה-MMU בודק קודם אם התרגום נמצא ב-TLB (hit). אם לא (miss), הוא עובר על טבלת הדפים ושומר את התרגום ב-TLB לפעם הבאה.</p>
+<p><b>דוגמה:</b> <code>for (i=0;i&lt;10;i++) ++a[i];</code> כשהמערך פרוס על 3 דפים. בלי TLB, עם טבלה לינארית, יש 20 גישות לזיכרון (30 עם 2 רמות, 40 עם 3). עם TLB יש 10+3 = <b>13</b> גישות. הרצף הוא miss, hit, hit, miss, hit, hit, hit, miss, hit, hit, ולכן <b>hit rate = 70%</b>. זה עובד בגלל <b>spatial locality</b>, ובלולאות חוזרות גם בגלל <b>temporal locality</b>.</p>
+<p><b>Context switch:</b> אחרי החלפת תהליך, התרגומים ב-TLB שייכים לתהליך הקודם. אפשר לרוקן את ה-TLB (flush), אבל אז כל התרגומים צריכים להיטען מחדש. הפתרון הוא להוסיף לכל רשומה ב-TLB את <b>ASID</b>, מזהה של מרחב הכתובות, כך שרשומות של כמה תהליכים יכולות להיות בו בו-זמנית.</p>
+
+<div class="practice">
+<details class="q"><summary>מרחב כתובות של 4GB, דפים של 8KB, RAM של 1GB ו-PTE של 4B. כמה ביטים יש ב-offset, ב-VPN וב-PFN, ומה גודל טבלה לינארית?</summary><div class="ans">Offset: 13 ביט. VPN: 32−13 = 19 ביט, כלומר 512K דפים. PFN: 30−13 = 17 ביט. גודל הטבלה: 2¹⁹·4B = 2MB.</div></details>
+<details class="q"><summary>באותם נתונים, כמה רמות צריך כדי שכל חלק של הטבלה ייכנס בדף אחד?</summary><div class="ans">בכל דף יש 8KB/4B = 2048 = 2¹¹ רשומות, ולכן ה-PT index הוא 11 ביט. נשארים 19−11 = 8 ביט ל-directory, כלומר 256 רשומות שתופסות 1KB, וזה נכנס בדף. מספיקות <b>2 רמות</b>.</div></details>
+<div class="mcq" data-a="2"><p>בטבלה דו-רמתית, כשיש TLB miss וה-present bit הוא 1, כמה גישות לזיכרון יש בסך הכול?</p>
+<button>1</button><button>2</button><button>3</button><button>4</button>
+<div class="why">גישה ל-PDE, גישה ל-PTE, וגישה לנתון עצמו.</div></div>
+</div>
+<a class="pn next" href="#swap">פרק הבא: 6. Swapping <span>←</span></a></section>
+<section class="ch view" id="swap"><a class="pn prev" href="#paging"><span>→</span> פרק קודם: 5. Paging ו-TLB</a><div class="chhead"><span class="chnum">פרק 6</span><h2>Swapping, page faults ומדיניות החלפה</h2></div>
+<p class="src">עמ' 55–63</p>
+<p><b>הניסוי loop.c:</b> לולאה שעוברת 1000 פעמים על מערך. כש-<code>mytype=int</code>, הגדלת len פי 10 מגדילה את הזמן פי 10. כש-<code>mytype=int[100]</code>, הזמן מ-len=10⁴ עד 10⁶ קפץ מ-18 ל-686 ואז ל-9449, הרבה יותר מפי 10 בכל שלב. הסיבה: המערך כבר לא נכנס ב-TLB או ב-RAM, ומדיניות ההחלפה, שדומה ל-LRU, מפנה בכל פעם בדיוק את הדף שיידרש הכי מוקדם. הפירוט בהמשך הפרק.</p>
+
+<h3>היררכיית הזיכרון ו-swap</h3>
+<p>ככל שעולים בהיררכיה הזיכרון מהיר ויקר יותר, וככל שיורדים הוא גדול וזול יותר: Registers → Cache → RAM → דיסק/SSD. אזור בדיסק שנקרא <b>swap space</b> מחזיק את הדפים של התהליכים, וה-RAM משמש כ<b>מטמון</b> שלו. הביט <b>Present</b> ב-PTE אומר איפה הדף נמצא כרגע: ב-RAM (1) או רק בדיסק (0).</p>
+
+<h3>מה קורה בגישה לזיכרון</h3>
+<ol class="steps">
+<li>התהליך ניגש לכתובת וירטואלית, וה-MMU בודק את ה-<b>TLB</b>. אם יש hit, הכתובת מתורגמת והגישה מתבצעת.</li>
+<li>אם יש miss, ה-MMU עובר על טבלת הדפים. ב-TLB נשמרים רק תרגומים של דפים עם present=1.</li>
+<li>אם present=1: מעדכנים את ה-TLB ומנסים שוב.</li>
+<li>אם present=0: נוצר <b>page fault</b>, כלומר trap ל-kernel. התהליך עובר למצב <b>Blocked</b>.</li>
+<li>אם אין מסגרת פנויה, מערכת ההפעלה מפנה דף (<b>page out</b>, ואם הוא dirty גם כותבת אותו לדיסק). אחר כך היא קוראת את הדף המבוקש מה-swap (<b>page in</b>).</li>
+<li>מעדכנים את ה-PTE (present=1 ו-PFN) ואת ה-TLB, והתהליך מבצע שוב את אותה הפקודה (<b>retry</b>).</li>
+</ol>
+<div class="trap">page fault הוא אירוע <b>איטי מאוד</b>, כי הוא כולל גישה לדיסק. זו אחת הסיבות שאי אפשר להניח שום דבר על הקצב היחסי של תהליכים: שני תהליכים זהים יכולים לרוץ במהירות שונה לגמרי.</div>
+<p><b>Swap daemon</b> הוא תהליך רקע בעדיפות נמוכה שדואג שתמיד יהיו מסגרות פנויות. כשמספר המסגרות הפנויות יורד מתחת ל-<b>low watermark</b>, הוא מתחיל לפנות דפים, וממשיך עד שהמספר מגיע ל-<b>high watermark</b>.</p>
+
+<h3>מדיניות החלפה: איזה דף לפנות</h3>
+<p>נשווה את האלגוריתמים על רצף הגישות <code>0 1 2 0 1 3 0 3 1 2 1</code> עם מטמון של 3 דפים. 3 הגישות הראשונות הן תמיד <b>cold misses</b>, כי המטמון מתחיל ריק.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>אלגוריתם</th><th>את מי מפנים</th><th>hits</th><th>hit rate</th><th>בלי cold start</th></tr></thead><tbody>
+<tr><td><b>OPT</b></td><td>את הדף שהגישה <b>הבאה</b> אליו רחוקה ביותר בעתיד</td><td>6</td><td>54.5%</td><td>85.7%</td></tr>
+<tr><td><b>FIFO</b></td><td>את הדף שנכנס ראשון</td><td>4</td><td>36.4%</td><td>57.1%</td></tr>
+<tr><td><b>LRU</b></td><td>את הדף שהשתמשו בו לפני הכי הרבה זמן</td><td>6</td><td>54.5%</td><td>85.7%</td></tr>
+<tr><td>LFU</td><td>את הדף שהשתמשו בו הכי מעט פעמים</td><td colspan="3">מסתמך על היסטוריה, כמו LRU</td></tr>
+<tr><td>Random</td><td>דף אקראי</td><td colspan="3">תלוי במזל</td></tr>
+</tbody></table></div>
+<details class="q"><summary>הסימולציה המלאה של FIFO</summary><div class="ans"><p class="src">בשקף הטבלה של FIFO הועתקה בטעות מהטבלה של OPT. זו הסימולציה הנכונה.</p>
+<div class="scroll"><table><thead><tr><th>גישה</th><th>תוצאה</th><th>מפנים</th><th>תור (מהישן לחדש)</th></tr></thead><tbody>
+<tr><td>0</td><td>miss</td><td></td><td>0</td></tr><tr><td>1</td><td>miss</td><td></td><td>0,1</td></tr><tr><td>2</td><td>miss</td><td></td><td>0,1,2</td></tr><tr><td>0</td><td>hit</td><td></td><td>0,1,2</td></tr><tr><td>1</td><td>hit</td><td></td><td>0,1,2</td></tr><tr><td>3</td><td>miss</td><td>0</td><td>1,2,3</td></tr><tr><td>0</td><td>miss</td><td>1</td><td>2,3,0</td></tr><tr><td>3</td><td>hit</td><td></td><td>2,3,0</td></tr><tr><td>1</td><td>miss</td><td>2</td><td>3,0,1</td></tr><tr><td>2</td><td>miss</td><td>3</td><td>0,1,2</td></tr><tr><td>1</td><td>hit</td><td></td><td>0,1,2</td></tr>
+</tbody></table></div></div></details>
+
+<h3>האנומליה של Belady</h3>
+<p>מצפים שמטמון גדול יותר ייתן לפחות אותו מספר hits. זה נכון ל-LRU, כי יש לו <b>stack property</b>: התוכן של מטמון בגודל N תמיד מוכל בתוכן של מטמון בגודל N+1. ל-<b>FIFO</b> אין את התכונה הזו. ברצף <code>1 2 3 4 1 2 5 1 2 3 4 5</code>:</p>
+<div class="bar"><span>FIFO, 3 מסגרות</span><i style="width:25%"></i>3/12 = 25%</div>
+<div class="bar"><span>FIFO, 4 מסגרות</span><i style="width:16.7%"></i>2/12 = 16.7%</div>
+<div class="trap">הוספנו מסגרת, ויש <b>פחות</b> hits.</div>
+
+<h3>השוואה לפי סוג ה-workload</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Workload</th><th>תוצאה</th></tr></thead><tbody>
+<tr><td>אין לוקאליות: גישות אקראיות ל-100 דפים</td><td>LRU, FIFO ו-Random זהים, וה-hit rate עולה ליניארית עם גודל המטמון. רק OPT טוב יותר. אין כאן היסטוריה שאפשר ללמוד ממנה</td></tr>
+<tr><td>80-20: 80% מהגישות הולכות ל-20% מהדפים</td><td>OPT &gt; LRU ≈ Clock &gt; FIFO ≈ Random</td></tr>
+<tr><td>Looping: לולאה על 50 דפים</td><td>עם מטמון של 49 דפים, ל-<b>LRU ול-FIFO יש 0% hits</b>, כי הם מפנים בדיוק את הדף הבא בלולאה. <b>Random</b> נותן תוצאות טובות יותר. זה מה שקרה ב-loop.c</td></tr>
+</tbody></table></div>
+
+<h3>Clock: קירוב ל-LRU</h3>
+<p>LRU מדויק יקר מדי: צריך לעדכן מבנה נתונים בכל גישה לזיכרון, ולסרוק את כל הדפים בכל פינוי. Clock משתמש ב-<b>reference bit</b>, שהחומרה מדליקה בכל גישה לדף. הדפים מסודרים במעגל, ויש "מחוג". כשצריך לפנות, המחוג מתקדם: דף עם ביט 1 מקבל ביט 0 והמחוג ממשיך, ודף עם ביט 0 מפונה. התוצאה קרובה מאוד ל-LRU.</p>
+<p><b>Dirty bit:</b> דף <b>clean</b> לא שונה מאז שנטען, ולכן כדי לפנות אותו לא צריך לכתוב אותו לדיסק. גרסה משופרת של Clock מעדיפה לפנות דפים שגם לא השתמשו בהם לאחרונה וגם הם clean.</p>
+<p><b>Prefetching:</b> כשטוענים דף מהדיסק, טוענים גם את הדפים שאחריו, כי סביר שיידרשו בקרוב. <b>Clustering:</b> אוספים כמה כתיבות לדיסק וכותבים אותן יחד, כי כתיבה אחת גדולה מהירה יותר מהרבה כתיבות קטנות.</p>
+
+<div class="practice">
+<details class="q"><summary>הריצו LRU על הרצף 7 0 1 2 0 3 0 4 2 3 0 3 2 עם 3 מסגרות. כמה hits יש?</summary><div class="ans">
+<p>7 miss [7] · 0 miss [7,0] · 1 miss [7,0,1] · 2 miss, מפנים את 7 [0,1,2] · 0 hit [1,2,0] · 3 miss, מפנים את 1 [2,0,3] · 0 hit [2,3,0] · 4 miss, מפנים את 2 [3,0,4] · 2 miss, מפנים את 3 [0,4,2] · 3 miss, מפנים את 0 [4,2,3] · 0 miss, מפנים את 4 [2,3,0] · 3 hit [2,0,3] · 2 hit [0,3,2].</p>
+<p>בסך הכול <b>4 hits מתוך 13</b>, כלומר 30.8%. (הסדר בסוגריים הוא מהישן לחדש.)</p></div></details>
+<div class="mcq" data-a="0"><p>לאיזה אלגוריתם יכולה לקרות האנומליה של Belady?</p>
+<button>FIFO</button><button>LRU</button><button>OPT</button>
+<div class="why">ל-LRU ול-OPT יש stack property, ול-FIFO אין.</div></div>
+<div class="mcq" data-a="1"><p>בלולאה על N+1 דפים עם מטמון של N דפים, איזו מדיניות מנצחת?</p>
+<button>LRU</button><button>Random</button><button>FIFO</button>
+<div class="why">LRU ו-FIFO מפנים בדיוק את הדף הבא בלולאה, ולכן מקבלים 0% hits. Random לפעמים משאיר אותו.</div></div>
+</div>
+<a class="pn next" href="#ex1">פרק הבא: 7. תרגול: וירטואליזציה <span>←</span></a></section>
+<section class="ch view" id="ex1"><a class="pn prev" href="#swap"><span>→</span> פרק קודם: 6. Swapping</a><div class="chhead"><span class="chnum">פרק 7</span><h2>תרגול ממבחנים: וירטואליזציה</h2></div>
+<p class="src">עמ' 64–74 · נסו לפתור לבד לפני שאתם פותחים את הפתרון</p>
+<p><b>להיזכר:</b> 2¹⁰ = 1K, 2²⁰ = 1M, 2³⁰ = 1G.</p>
+
+<h3>נכון או לא נכון</h3>
+<div class="practice">
+<div class="mcq" data-a="1"><p>"במקרים מסוימים, תהליכי משתמש יכולים לבטל פסיקות."</p>
+<button>נכון</button><button>לא נכון</button>
+<div class="why">רק מערכת ההפעלה יכולה לבטל פסיקות, כי זה דורש kernel mode. אל תתבלבלו עם signals: בהם תהליך משתמש כן יכול לשלוט, למשל להתעלם מסיגנל.</div></div>
+<div class="mcq" data-a="1"><p>"SRTF פותר את בעיית ההרעבה."</p>
+<button>נכון</button><button>לא נכון</button>
+<div class="why">אם כל הזמן מגיעים ג'ובים קצרים, ג'וב ארוך יכול לחכות לנצח. RR ו-MLFQ (עם priority boost) כן מונעים הרעבה.</div></div>
+<div class="mcq" data-a="1"><p>"ב-paging יש פרגמנטציה חיצונית."</p>
+<button>נכון</button><button>לא נכון</button>
+<div class="why">ב-paging כל היחידות באותו גודל, ולכן אין פרגמנטציה חיצונית. יש <b>פרגמנטציה פנימית</b>: מי שצריך 100B מקבל דף שלם של 4KB.</div></div>
+<div class="mcq" data-a="1"><p>"אלגוריתם Clock מפנה את הדף הישן ביותר."</p>
+<button>נכון</button><button>לא נכון</button>
+<div class="why">Clock מפנה דף <b>שלא השתמשו בו לאחרונה</b>, לא בהכרח את הישן ביותר. דוגמה: במטמון יש A, B ו-C, המחוג מצביע על A, וניגשו לדפים בסדר B, A, C, כך שלכולם הביט דולק. המחוג מכבה את הביט של A, של B ושל C, חוזר ל-A ומפנה אותו, למרות שהדף הישן ביותר הוא B.</div></div>
+</div>
+
+<h3>עצי fork</h3>
+<div class="practice">
+<details class="q"><summary>ציירו את עץ התהליכים ומצאו את כל הפלטים האפשריים:<pre><code>fork();
+if (fork() == 0) printf("B");
+else { wait(NULL); printf("A"); }</code></pre></summary><div class="ans">
+<p>ה-fork הראשון יוצר את 2. בתנאי של ה-if, תהליך 1 יוצר את 3 ותהליך 2 יוצר את 4. ה-children (3 ו-4) מדפיסים B. ה-parents (1 ו-2) מחכים ל-child שלהם ואז מדפיסים A.</p>
+<p>העץ: 1 הוא ההורה של 2 ושל 3, ו-2 הוא ההורה של 4. פלטים אפשריים: <b>BBAA</b>, <b>BABA</b> וגם <b>BAAB</b>.</p>
+<div class="trap">איך ייתכן BAAB? ל-1 יש <b>שני</b> children, 2 ו-3, ו-<code>wait(NULL)</code> חוזר כש<b>child כלשהו</b> מסתיים. הסדר: 4 מדפיס B, 2 מדפיס A ומסתיים, wait של 1 חוזר בגלל ש-2 הסתיים, 1 מדפיס A, ורק אז 3 מדפיס B.</div></div></details>
+<details class="q"><summary>מה מודפס?<pre><code>int i = 0;
+if (fork()) { ++i; fork(); }
+else if (fork()) ++i;
+printf("%d\n", i);</code></pre></summary><div class="ans">
+<p>תהליך 1: נכנס ל-if, i=1, יוצר את 3 (שגם אצלו i=1). תהליך 2: הולך ל-else if ויוצר את 4. אצל 2 התנאי מתקיים ו-i=1, ואצל 4 i נשאר 0.</p>
+<p>שלושה תהליכים מדפיסים 1 ואחד מדפיס 0. אין wait, ולכן ה-0 יכול להופיע בכל אחד מארבעת המקומות: 0111, 1011, 1101 או 1110.</p></div></details>
+</div>
+
+<h3>חישובי זיכרון וירטואלי</h3>
+<div class="practice">
+<details class="q"><summary>זיכרון וירטואלי של 32GB, דפים של 4KB. טבלה לינארית תופסת 24MB, וכל PTE מכיל את ה-PFN ועוד 3 ביטים בדיוק. מה הגודל המקסימלי של הזיכרון הפיזי?</summary><div class="ans">
+<p>מספר הדפים: 2³⁵/2¹² = 2²³. גודל PTE: 24·2²⁰/2²³ = 3B = 24 ביט. לכן ה-PFN הוא 24−3 = 21 ביט.</p>
+<p>הזיכרון הפיזי המקסימלי: 2²¹ מסגרות × 2¹² בתים = 2³³ = <b>8GB</b>.</p></div></details>
+<details class="q"><summary>RAM של 64KB, חצי ממנו שמור למערכת ההפעלה, דפים של 512B. כל טבלת דפים תופסת דף אחד, ואין swapping ואין copy-on-write. תהליך עם 10 דפי קוד ו-5 דפי מחסנית מבצע fork בלולאה. כמה תהליכים ייווצרו?</summary><div class="ans">
+<p>הזיכרון הפנוי: 2¹⁵/2⁹ = 64 מסגרות. ה-parent צריך 10+5+1 = 16 מסגרות (ה-1 היא טבלת הדפים). כל child חולק את הקוד, אבל המחסנית שלו מועתקת, אז הוא צריך 5+1 = 6 מסגרות.</p>
+<p>16 + 6x ≤ 64, ולכן x ≤ 8: נוצרים <b>8 children</b>, ובסך הכול יש 9 תהליכים.</p>
+<div class="trap">אל תשכחו את הדף של טבלת הדפים, גם ל-parent וגם לכל child.</div></div></details>
+<details class="q"><summary>זיכרון וירטואלי של 32GB, דפים של 4KB, PTE של 32 ביט, וכל טבלה חייבת להיכנס בדף אחד. כמה רמות צריך?</summary><div class="ans">הכתובת היא 35 ביט, ה-offset 12 ביט, וה-VPN 23 ביט. בכל דף יש 2¹²/4 = 2¹⁰ רשומות, כלומר 10 ביט לכל רמה. 23 = 10+10+3, ולכן צריך <b>3 רמות</b>.</div></details>
+<details class="q"><summary>מרחב וירטואלי של 30 ביט, דפים של 2KB, PTE של 8B, וכל טבלה בדף אחד. כמה רמות צריך?</summary><div class="ans">ה-offset הוא 11 ביט וה-VPN 19 ביט. בכל דף יש 2¹¹/2³ = 2⁸ רשומות. 19 = 8+8+3, ולכן צריך <b>3 רמות</b>.</div></details>
+<details class="q"><summary>כל PTE מכיל רק את ה-PFN, בלי שום תוספת. זיכרון וירטואלי של 1MB, דפים של 2KB, RAM של 4MB. מה גודל ה-VPN וה-PFN, ומה גודל הטבלה?</summary><div class="ans">הכתובת הווירטואלית היא 20 ביט וה-offset 11 ביט, ולכן ה-VPN הוא 9 ביט. הכתובת הפיזית היא 22 ביט, ולכן ה-PFN הוא 22−11 = 11 ביט. גודל הטבלה: 2⁹·11 = <b>5632 ביט</b>, כלומר 704 בתים.</div></details>
+<details class="q"><summary>אותו דבר, עם זיכרון וירטואלי של 4MB, דפים של 1KB ו-RAM של 8MB.</summary><div class="ans">ה-VPN הוא 22−10 = 12 ביט, וה-PFN הוא 23−10 = 13 ביט. גודל הטבלה: 2¹²·13 ביט = 53,248 ביט, כלומר 6.5KB.</div></details>
+</div>
+<div class="trap">כשכתוב ש"ה-PTE תופס את המקום המינימלי", הגודל שלו שווה בדיוק למספר הביטים של ה-PFN, בלי לעגל לבתים. התשובה יוצאת ב<b>ביטים</b>.</div>
+
+<h3>Free list</h3>
+<p>ההנחה בתרגילים: לכל הקצאה מתווסף header של 8 בתים, וההקצאה הראשונה מתחילה בתחילת הזיכרון.</p>
+<div class="practice">
+<details class="q"><summary>זיכרון של 4KB: <code>p1=malloc(100); p2=malloc(200); free(p1); p3=malloc(50);</code></summary><div class="ans">
+<p>אחרי שתי ההקצאות הזיכרון נראה כך: [108 p1][208 p2][3780 פנוי]. אחרי free(p1): [108 פנוי][208 p2][3780 פנוי].</p>
+<p>הבקשה ל-50 בתים צריכה 58 בתים. <b>Best fit</b> לוקחת מהחור של 108, כי הוא הקטן שמספיק. גם <b>first fit</b> ו-<b>next fit</b> לוקחות ממנו, כי הוא הראשון ברשימה (ה-head הוא p1 שזה עתה שוחרר). <b>Worst fit</b> הייתה לוקחת מהחור של 3780.</p>
+<p class="src">בסיכום המקורי כתוב ש-worst fit בוחרת את החור של 108. זו טעות: worst fit בוחרת את החור הגדול ביותר.</p></div></details>
+<details class="q"><summary>זיכרון של 4KB: <code>p1=malloc(3000); p2=malloc(200); free(p1); p3=malloc(100); free(p2); p4=malloc(50);</code></summary><div class="ans">
+<p>אחרי שתי ההקצאות: [3008 p1][208 p2][880 פנוי]. אחרי free(p1): [3008 פנוי][208 p2][880 פנוי].</p>
+<p><b>p3</b> (צריך 108 בתים): <b>best fit</b> לוקחת מהחור של 880, ונשארים [3008 פנוי][208 p2][108 p3][772 פנוי]. <b>first fit ו-next fit</b> לוקחות מהחור של 3008, ונשארים [108 p3][2900 פנוי][208 p2][880 פנוי].</p>
+<p>אחרי free(p2), ב-first fit וב-next fit החור של 208 מתאחד (coalesce) עם החורים שלידו: [108 p3][3988 פנוי]. ב-best fit הוא מתאחד עם החור של 3008: [3216 פנוי][108 p3][772 פנוי].</p>
+<p><b>p4</b> (צריך 58 בתים): <b>best fit</b> לוקחת מהחור של 772. <b>first fit</b> לוקחת מתחילת החור הגדול שאחרי p3.</p></div></details>
+</div>
+<a class="pn next" href="#threads">פרק הבא: 8. חוטים <span>←</span></a></section>
+<section class="ch view" id="threads"><a class="pn prev" href="#ex1"><span>→</span> פרק קודם: 7. תרגול: וירטואליזציה</a><div class="chhead"><span class="chnum">פרק 8</span><h2>חוטים (Threads) ו-pthreads</h2></div>
+<p class="src">עמ' 75–83</p>
+<p>לפי <b>חוק Moore</b>, מספר הטרנזיסטורים במעבד ממשיך להכפיל את עצמו, אבל מהירות השעון נעצרה בסביבות 2005. לכן מוסיפים <b>ליבות</b>, וקוד יכול לרוץ מהר יותר רק אם הוא מחולק לחלקים שרצים במקביל. אפשר לעשות את זה עם כמה תהליכים, אבל זה כבד: התקשורת ביניהם קשה, fork מעתיק זיכרון, ו-context switch בין תהליכים יקר.</p>
+
+<h3>תהליך הוא מיכל, חוט הוא מה שרץ</h3>
+<div class="grid2">
+<div class="card"><h4>משותף לכל החוטים של תהליך (PCB)</h4><p>PID, מרחב הכתובות (code, data, heap), קבצים פתוחים, signal handlers.</p></div>
+<div class="card"><h4>פרטי לכל חוט (TCB)</h4><p>TID (ייחודי רק בתוך התהליך, ולא בהכרח מספר), <b>רגיסטרים</b> (כולל PC ו-SP), ו<b>מחסנית</b> משלו.</p></div>
+</div>
+<p>מערכת ההפעלה מתזמנת <b>חוטים</b>, לא תהליכים. context switch בין שני חוטים של <b>אותו תהליך</b> זול יותר, כי לא צריך להחליף את מרחב הכתובות ואת טבלת הדפים. המחסנית של חוט "שייכת" לו, אבל היא לא מוגנת: כל חוט אחר באותו תהליך יכול לקרוא אותה ולכתוב אליה.</p>
+<div class="key">יש שתי סיבות להשתמש בחוטים: <b>Parallelism</b>, לחלק עבודה בין כמה ליבות (למשל 10 חוטים שכל אחד עובר על עשירית מהמערך), ו-<b>Overlap</b>, שחוט אחד יוכל להמשיך לעבוד בזמן שחוט אחר חסום על I/O, למשל ב-scanf.</div>
+
+<h3>איך חוטים ממומשים</h3>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>User threads</th><th>Kernel threads</th><th>היברידי</th></tr></thead><tbody>
+<tr><td>מי מכיר את החוטים</td><td>רק ספרייה ב-user mode. ה-OS מכיר רק את התהליך</td><td>ה-OS מכיר כל חוט</td><td>ה-OS מכיר N חוטים (בערך כמספר הליבות), ומעליהם המתכנת מגדיר יותר חוטים לוגיים</td></tr>
+<tr><td>מקביליות אמיתית</td><td><b>אין</b>. מתאים רק ל-overlap</td><td><b>יש</b></td><td>יש, עד N חוטים בו-זמנית</td></tr>
+<tr><td>עלות</td><td>זולים</td><td>יקרים יותר: יצירת חוט היא קריאת מערכת, וכל החלפה עוברת דרך ה-kernel</td><td>איזון בין השניים</td></tr>
+</tbody></table></div>
+
+<h3>pthreads</h3>
+<pre><code>int pthread_create(pthread_t *thread, pthread_attr_t *attr /*NULL*/,
+                   void *(*start_routine)(void*), void *arg);
+int pthread_join(pthread_t th, void **thread_return);
+pthread_t pthread_self();
+int pthread_cancel(pthread_t th);      // מי שמחכה ב-join יקבל PTHREAD_CANCELED
+void pthread_exit(void *retval);
+// gcc prog.c -Wall -o prog -pthread</code></pre>
+<p>כל הפונקציות האלה מחזירות <b>0 בהצלחה</b>, וכל ערך אחר הוא שגיאה. הפונקציה שהחוט מריץ חייבת להיות מהצורה <code>void* f(void*)</code>. בניגוד ל-wait של תהליכים, ב-pthreads <b>כל חוט יכול לעשות join לכל חוט אחר</b> באותו תהליך, כי בין חוטים אין יחס של parent ו-child.</p>
+
+<h4>החוט הראשי</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>פעולה</th><th>מה קורה</th></tr></thead><tbody>
+<tr><td><code>return</code> מ-main</td><td><b>כל התהליך</b> מסתיים, גם אם חוטים אחרים עוד רצים</td></tr>
+<tr><td><code>pthread_exit</code> ב-main</td><td>רק החוט הראשי מסתיים. <b>התהליך ממשיך</b> עד שכל החוטים מסתיימים</td></tr>
+<tr><td><code>exit()</code> מחוט כלשהו</td><td>כל החוטים וכל התהליך מסתיימים מיד</td></tr>
+</tbody></table></div>
+
+<h4>פלטים אפשריים</h4>
+<pre><code>pthread_create(&amp;t1, NULL, mythread, "A");
+pthread_create(&amp;t2, NULL, mythread, "B");
+// בלי join</code></pre>
+<p>הפלט יכול להיות "A B", "B A", רק "A", רק "B" <b>או כלום</b>, כי main יכול להסתיים לפני שהחוטים מספיקים לרוץ. אם מוסיפים join לשני החוטים, מובטח ששניהם יודפסו, אבל הסדר ביניהם עדיין לא ידוע.</p>
+
+<h4>מלכודת: מצביע למשתנה מקומי</h4>
+<pre><code>void foo() {
+  int a = 10;
+  pthread_create(&amp;thr, NULL, PrintVar, &amp;a);   // &amp;a מצביע למחסנית של foo
+}</code></pre>
+<div class="trap">אם <code>foo</code> חוזרת לפני שהחוט קורא את <code>a</code>, המשתנה כבר לא קיים. החוט יכול להדפיס 10, זבל, או 0, יכול לקרוס, ואם התהליך כבר הסתיים לא יודפס כלום. <b>הפתרון:</b> join לפני ש-foo חוזרת, להקצות את המשתנה עם malloc (ולזכור free), או להשתמש במשתנה גלובלי. אותו כלל חל על ערך ההחזר של החוט: אסור להחזיר מצביע למשתנה מקומי.</div>
+
+<h4>שילוב חוטים עם fork ו-exec</h4>
+<p><b>exec</b> בתוכנית עם כמה חוטים מוחקת את מרחב הכתובות, בזמן שחוטים אחרים אולי עדיין משתמשים בו, ולכן התהליך יכול לקרוס. <b>fork</b> מעתיקה <b>רק את החוט שקרא לה</b>, והוא הופך לחוט הראשי של התהליך החדש. החוטים האחרים לא מועתקים, בין השאר כי לא הייתה להם דרך לדעת אם הם ב-parent או ב-child. ההמלצה הכללית היא לא לשלב בין קריאות של חוטים לקריאות של תהליכים.</p>
+
+<h4>משתנה משותף</h4>
+<p>שני חוטים מריצים <code>++counter</code> עשרה מיליון פעמים כל אחד על משתנה גלובלי. התוצאה קטנה מ-20M ושונה מריצה לריצה. זה <b>race condition</b>, והפתרונות לו מתחילים בפרק הבא, Locks.</p>
+
+<div class="practice">
+<div class="mcq" data-a="2"><p>החוט הראשי יוצר 3 חוטים וקורא ל-<code>pthread_exit(0)</code>. מה קורה לשלושת החוטים?</p>
+<button>הם נהרגים מיד</button><button>הם הופכים לזומבים</button><button>הם ממשיכים לרוץ, והתהליך מסתיים כשכולם מסיימים</button>
+<div class="why">pthread_exit ב-main מסיים רק את החוט הראשי, לא את התהליך.</div></div>
+<div class="mcq" data-a="0"><p>חוט אחד מתוך 4 קורא ל-fork. כמה חוטים יהיו בתהליך החדש?</p>
+<button>1</button><button>4</button><button>5</button>
+<div class="why">רק החוט שקרא ל-fork מועתק, והוא הופך לחוט הראשי של ה-child.</div></div>
+<div class="mcq" data-a="1"><p>מה <b>לא</b> משותף בין החוטים של אותו תהליך?</p>
+<button>ה-heap</button><button>הרגיסטרים</button><button>הקבצים הפתוחים</button><button>המשתנים הגלובליים</button>
+<div class="why">לכל חוט יש רגיסטרים ומחסנית משלו, ששמורים ב-TCB שלו.</div></div>
+</div>
+<a class="pn next" href="#locks">פרק הבא: 9. מנעולים <span>←</span></a></section>
+<section class="ch view" id="locks"><a class="pn prev" href="#threads"><span>→</span> פרק קודם: 8. חוטים</a><div class="chhead"><span class="chnum">פרק 9</span><h2>Race conditions ומנעולים</h2></div>
+<p class="src">עמ' 84–98</p>
+
+<h3>למה counter++ נשבר</h3>
+<p>שני חוטים מגדילים את המונה 10<sup>7</sup> פעמים כל אחד, ובכל הרצה יוצאת תוצאה אחרת (10363017, 10734008…). הסיבה: <code>counter++</code> הוא <b>3 פקודות מכונה</b>, load לרגיסטר, הוספה ו-store, ו-context switch יכול לקרות בין כל שתיים מהן:</p>
+<pre><code>T1: load  counter→r (6)
+T2: load  counter→r (6)
+T1: r=7 ; store → counter=7
+T2: r=7 ; store → counter=7      // הגדלה אחת אבדה</code></pre>
+<p>אותו דבר קורה עם הכנסה למערך (<code>slot=next; arr[slot]=v; next++</code>), ששני חוטים יכולים לקבל בה את אותו תא, ועם הכנסה לראש רשימה מקושרת (<code>item->next=head; head=item</code>), שבה איבר אחד "נעלם".</p>
+<div class="key"><b>מתי צריך לחשוש מבעיית סנכרון?</b> כשמתקיימים <b>כל השלושה</b>: (1) הקוד רץ ביותר מחוט אחד, (2) כל החוטים ניגשים לאותו משאב, (3) לפחות אחד מהם <b>כותב</b> אליו. קטע כזה נקרא <b>קטע קריטי</b>. כשהתוצאה תלויה בתזמון, זה <b>race condition</b>.</div>
+<div class="trap"><b>מלכודת:</b> חוטים מבצעים <b>פקודות מכונה</b>, לא שורות C. מה שנראה כשורה אחת יכול להיות כמה פקודות.</div>
+
+<h3>שלוש התכונות של מנעול</h3>
+<ol class="steps">
+<li><b>מניעה הדדית</b>: בכל רגע יש לכל היותר חוט אחד בקטע הקריטי.</li>
+<li><b>Deadlock freedom</b>: אם מישהו מנסה לתפוס את המנעול, <b>מישהו</b> (לא בהכרח הוא) יצליח.</li>
+<li><b>הוגנות (starvation freedom)</b>: <b>כל</b> חוט שמנסה לתפוס את המנעול יצליח בסוף. הוגנות גוררת deadlock freedom, אבל לא להפך.</li>
+</ol>
+<p>Lock הוא חוסם (blocking), ורק חוט אחד מחזיק במנעול בכל רגע. כדאי שהקטע שבין lock ל-unlock יהיה <b>מינימלי</b>.</p>
+
+<h3>ניסיונות מימוש</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>ניסיון</th><th>קוד (חוט A)</th><th>מה נשבר</th></tr></thead>
+<tbody>
+<tr><td>ביטול פסיקות</td><td><code>disable(); CS; enable();</code></td><td>נותן לתהליך משתמש כוח מסוכן (לולאה אינסופית תוקעת את המחשב), חוסם את כולם גם כשאין קשר, פסיקות של I/O הולכות לאיבוד, <b>ולא עובד בכמה מעבדים</b>. מערכת ההפעלה עצמה כן משתמשת בזה לקטעים קצרים מאוד.</td></tr>
+<tr><td>דגל יחיד</td><td><code>while(flag==1); flag=1;</code></td><td>הבדיקה וההרמה הן שתי פעולות נפרדות, ושני החוטים יכולים לעבור את הבדיקה לפני שמישהו הרים. <b>אין מניעה הדדית</b>.</td></tr>
+<tr><td>דגל לכל חוט</td><td><code>flag_A=1; while(flag_B==1);</code></td><td>שניהם מרימים דגל ואז שניהם מחכים. <b>Deadlock</b>.</td></tr>
+<tr><td>turn בלבד</td><td><code>while(turn!=A); CS; turn=B;</code></td><td>מחייב כניסה לסירוגין. אם B לא מעוניין להיכנס, A מחכה לנצח ליד מנעול פנוי. <b>אין deadlock freedom</b>.</td></tr>
+<tr><td><b>Peterson</b></td><td>דגלים ו-turn ביחד</td><td>✓ כל שלוש התכונות. אבל עם load ו-store בלבד <b>צריך לפחות n תאי זיכרון ל-n חוטים</b>.</td></tr>
+</tbody></table></div>
+<pre><code>// Peterson, חוט A
+flag_A = 1;  turn = B;                       // אני מעוניין, אבל מוותר לך
+while (flag_B == 1 &amp;&amp; turn == B) ;           // מחכה רק אם גם B מעוניין וגם התור שלו
+/* critical section */
+flag_A = 0;</code></pre>
+
+<h3>פעולות אטומיות בחומרה</h3>
+<pre><code>int TestAndSet(int *p, int new)          { int old=*p; *p=new; return old; }
+int CompareAndSwap(int *p,int exp,int new){ int o=*p; if(o==exp) *p=new; return o; }
+int FetchAndAdd(int *p)                  { int old=*p; *p=old+1; return old; }
+// כל אחת מהן מתבצעת כפקודת מכונה אחת, אטומית</code></pre>
+<p>הקוד למעלה הוא "sequential specification": הוא מתאר מה הפקודה עושה, אבל החומרה מבצעת אותה בבת אחת, בלי אפשרות להפריע באמצע. <code>__sync_fetch_and_add(&amp;counter,1)</code> פותר לבד את בעיית המונה. פעולות אטומיות יקרות יותר מפעולות רגילות, ולכן משתמשים בהן רק כשצריך.</p>
+<div class="grid2">
+<div class="card"><h4>TAS / CAS lock</h4><pre><code>while (TestAndSet(&amp;flag, 1)) ;
+/* CS */
+flag = 0;
+// או: while (CompareAndSwap(&amp;flag,0,1)) ;</code></pre><p>✓ מניעה הדדית ✓ deadlock freedom ✗ <b>הוגנות</b>: חוט אחד יכול לתפוס שוב ושוב.</p></div>
+<div class="card"><h4>Ticket lock</h4><pre><code>int my = FetchAndAdd(&amp;ticket);
+while (turn != my) ;
+/* CS */
+turn = turn + 1;</code></pre><p>כמו מספר בתור בקופת חולים. ✓✓✓, כולל <b>הוגנות FIFO</b>.</p></div>
+</div>
+
+<h3>Spinning, yield ו-futex</h3>
+<p>כשהחוט שמחזיק במנעול לא רץ, כל שאר החוטים "מסתובבים" ומבזבזים quantum שלם כל אחד.</p>
+<ul>
+<li><b>yield()</b>: החוט מוותר על המעבד ועובר מ-running ל-ready. זה עוזר, אבל עם 100 חוטים עדיין יכולים להיות 99 context switches עד שהמחזיק ירוץ.</li>
+<li><b>futex_wait(addr, expected)</b>: אם <code>*addr == expected</code> (בדיקה אטומית), החוט עובר ל-<b>blocked</b> ולא מתוזמן. <b>futex_wake(addr)</b> מעיר חוט אחד שישן על הכתובת הזו.</li>
+<li><b>מנעול היברידי</b>: spinning קצר (למשל 50 ניסיונות), ואם לא הצליח הולכים לישון עם futex. כדאי כשהקטע הקריטי קצר ויש כמה מעבדים. כך עובד המנעול של לינוקס.</li>
+</ul>
+<p><b>Coarse-grained</b> הוא מנעול אחד גדול לכל המבנה. <b>Fine-grained</b> הוא כמה מנעולים, למשל אחד לראש הרשימה ואחד לזנב, כדי שפעולות שלא מתנגשות ירוצו במקביל.</p>
+
+<h3>pthread mutex</h3>
+<pre><code>pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;   // או pthread_mutex_init(&amp;lock, NULL)
+pthread_mutex_lock(&amp;lock);      // חוסם עד שתופס. מחזיר 0 בהצלחה, ועלול להיכשל!
+counter = counter + 1;
+pthread_mutex_unlock(&amp;lock);
+pthread_mutex_trylock(&amp;lock);   // ניסיון אחד, לא חוסם
+pthread_mutex_timedlock(&amp;lock, &amp;abs_timeout);
+pthread_mutex_destroy(&amp;lock);</code></pre>
+<div class="trap"><b>מלכודת:</b> מנעול הוא מוסכמה לוגית בלבד, הוא לא "מגן על המשתנה". אם פונקציה אחרת ניגשת ל-counter בלי לנעול, המנעול לא עוזר. כמו כן, lock ו-unlock יכולים להיכשל, ולכן צריך לבדוק את ערך ההחזרה.</div>
+
+<h3>חוק אמדל</h3>
+<div class="key"><b>Speedup = 1 / ((1−p) + p/n)</b> &nbsp;·&nbsp; p הוא החלק שאפשר להריץ במקביל, ו-n הוא מספר המעבדים.</div>
+<div class="bar"><span>p=0.6 (n=10)</span><i style="width:21.7%"></i>2.17</div>
+<div class="bar"><span>p=0.8</span><i style="width:35.7%"></i>3.57</div>
+<div class="bar"><span>p=0.9</span><i style="width:52.6%"></i>5.26</div>
+<div class="bar"><span>p=0.99</span><i style="width:91.7%"></i>9.17</div>
+<p>גם קטע סדרתי קטן, למשל קטע קריטי שמוגן במנעול, מגביל מאוד את ה-speedup. בגלל זה הביצועים של המנעול עצמו חשובים.</p>
+
+<div class="practice">
+<details class="q"><summary>8 מעבדים, ו-75% מהקוד מקבילי. מה ה-speedup? מה הגבול כש-n שואף לאינסוף?</summary><div class="ans">1 / (0.25 + 0.75/8) = 1 / (0.25 + 0.09375) = 1/0.34375 ≈ <b>2.91</b>. כש-n שואף לאינסוף: 1/(1−p) = 1/0.25 = <b>4</b>.</div></details>
+<div class="mcq" data-a="2"><p>איזה מנעול מקיים הוגנות?</p>
+<button>TAS lock</button><button>CAS lock</button><button>Ticket lock</button><button>מנעול עם דגל לכל חוט</button>
+<div class="why">ב-ticket lock כל חוט מקבל מספר בתור, ונכנסים לפי הסדר (FIFO).</div></div>
+<div class="mcq" data-a="1"><p>למה ביטול פסיקות לא מספיק כמנעול במחשב מרובה מעבדים?</p>
+<button>כי זו פעולה מיוחסת</button><button>כי חוטים על מעבדים אחרים ממשיכים לרוץ</button><button>כי זה איטי</button>
+<div class="why">ביטול פסיקות משפיע רק על המעבד הנוכחי.</div></div>
+</div>
+<a class="pn next" href="#spinlocks">פרק הבא: 10. ביצועי מנעולים <span>←</span></a></section>
+<section class="ch view" id="spinlocks"><a class="pn prev" href="#locks"><span>→</span> פרק קודם: 9. מנעולים</a><div class="chhead"><span class="chnum">פרק 10</span><h2>ביצועי מנעולים: cache, TTAS ומנעולי תור</h2></div>
+<p class="src">עמ' 99–107</p>
+<p><b>הניסוי:</b> n חוטים מגדילים מונה משותף מיליון פעמים בסך הכול, וכל הגדלה מוקפת ב-lock ו-unlock. בגלל המנעול הקוד הוא למעשה 100% סדרתי, ולכן במקרה האידיאלי <b>הזמן לא משתנה</b> עם מספר החוטים. בפועל, עם TAS הזמן <b>עולה</b> ככל שמוסיפים חוטים (תעלומה 1). TTAS עושה לוגית בדיוק את אותו הדבר, אבל מהיר יותר (תעלומה 2). כדי להסביר את שתיהן צריך להבין cache.</p>
+
+<h3>Bus ו-cache</h3>
+<p>לכל מעבד יש cache. כל המעבדים מחוברים ל-<b>bus</b> משותף שעליו עוברת <b>הודעה אחת בכל רגע</b>, וכולם מאזינים לו. כשיש cache miss, המעבד שולח <code>load x</code>, ומי שמחזיק את x (הזיכרון, או מעבד אחר שיש לו עותק) עונה.</p>
+<div class="grid2">
+<div class="card"><h4>Write-through</h4><p>כל כתיבה מתפרסמת על ה-bus. זה פשוט ותמיד עקבי, אבל ה-bus מוצף, כי רוב הכתיבות הן למשתנים פרטיים שאף אחד אחר לא צריך.</p></div>
+<div class="card"><h4>Write-back + invalidate</h4><p>לפני כתיבה המעבד שולח <b>invalidate</b>, וכל השאר זורקים את העותק שלהם. מעכשיו הוא היחיד שמחזיק את הערך, ויכול לכתוב כמה פעמים שירצה בלי עוד הודעות. 100 כתיבות עולות הודעה אחת במקום 100.</p></div>
+</div>
+
+<h3>הפתרון לתעלומות</h3>
+<pre><code>// TTAS
+void lock() {
+  while (true) {
+    while (state) {}                       // spin על העותק ב-cache שלי (קריאה בלבד)
+    if (!testAndSet(&amp;state, true)) return; // מנסים לתפוס רק כשנראה פנוי
+  }
+}</code></pre>
+<ul>
+<li><b>TAS</b>: ‏test-and-set היא <b>כתיבה</b>. כל ניסיון כושל שולח invalidate, וה-bus מוצף כל הזמן. כשמחזיק המנעול רוצה לשחרר אותו (שזו גם כתיבה), הוא צריך לחכות בתור ל-bus מאחורי כל המתחרים, ולכן הקטע הקריטי מתארך לכולם.</li>
+<li><b>TTAS</b>: בזמן ההמתנה כל חוט רק קורא מה-cache שלו (cache hit), בלי תעבורה על ה-bus. אבל בכל שחרור יש <b>invalidation storm</b>: כולם מקבלים cache miss, כולם קוראים, כולם מנסים TAS, ושוב יש invalidates. רק אחד מצליח, והשאר חוזרים לחכות.</li>
+</ul>
+
+<h3>Exponential backoff</h3>
+<pre><code>void lock() {
+  int delay = MIN_DELAY;
+  while (1) {
+    while (state) {}
+    if (!getAndSet(&amp;state, true)) return;
+    sleep(random() % delay);              // נכשלתי, כלומר יש עומס, אז מחכה זמן אקראי
+    if (delay &lt; MAX_DELAY) delay = 2 * delay;
+  }
+}</code></pre>
+<p>כמעט מגיע לביצועים האידיאליים, פשוט למימוש וחסכוני בזיכרון. <b>החיסרון:</b> צריך לכוונן את MIN_DELAY ו-MAX_DELAY לכל מכונה ולכל עומס.</p>
+
+<h3>מנעולי תור: כל חוט מחכה על תא משלו</h3>
+<div class="grid2">
+<div class="card"><h4>Anderson queue lock</h4>
+<p>מערך של דגלים: <code>flags[0]=true</code> וכל השאר false. חוט שמגיע עושה <code>my = FetchAndAdd(&amp;next)</code> ומחכה על <code>flags[my]</code>. בשחרור הוא כותב <code>flags[my]=false</code> ו-<code>flags[my+1]=true</code>.</p>
+<p>כל שחרור גורם ל-<b>invalidate אחד בלבד</b>, הביצועים כמעט קבועים בכל מספר חוטים, ויש הוגנות FCFS.</p>
+<p><b>החיסרון הוא זיכרון:</b> המערך בגודל של מספר החוטים המקסימלי, וכל תא צריך לשבת ב<b>שורת cache נפרדת</b> (בערך 128B). סך הכול <b>N·L</b>.</p></div>
+<div class="card"><h4>CLH lock</h4>
+<p>חוט שמגיע מקצה צומת עם <code>true</code> ("אני מחכה או מחזיק"), עושה <b>swap</b> אטומי עם <code>tail</code>, ומחכה על הצומת של <b>קודמו</b> עד שהוא הופך ל-false. בשחרור הוא כותב false בצומת שלו.</p>
+<p>כך נוצרת רשימה מקושרת מרומזת. הזיכרון דינמי: <b>N+L</b>. גם כאן יש FCFS.</p>
+<p>החיסרון: לא מתאים ל-NUMA.</p></div>
+</div>
+<div class="trap"><b>מלכודת:</b> ב-<b>Anderson</b> הערך <code>true</code> אומר "מותר לך להיכנס". ב-<b>CLH</b> הערך <code>false</code> אומר שהמנעול פנוי.</div>
+<p><b>Abortable locks</b> (trylock, timedlock): ב-TAS, TTAS ו-backoff אפשר פשוט להפסיק לחכות. במנעול תור זה בעייתי, כי חוט שעזב את התור לא יעביר את התור לבא אחריו. זו הבעיה המרכזית שנשארה פתוחה.</p>
+
+<h3>איזה מנעול לבחור?</h3>
+<ul>
+<li>מעט תחרות → <b>Backoff</b>. מנעול תור לא ישפר כאן כלום.</li>
+<li>הרבה תחרות, הרבה מעבדים והרבה עומס על ה-bus → <b>CLH</b>.</li>
+<li>צריך אפשרות לוותר על ההמתנה → <b>abortable</b>, לא מנעול תור.</li>
+<li>pthread mutex של לינוקס מנסה להיות טוב בכל המקרים, ולכן הוא אף פעם לא הכי טוב במקרה מסוים.</li>
+</ul>
+
+<h3>טבלת כל המנעולים</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>מנעול</th><th>מניעה הדדית</th><th>Deadlock-free</th><th>הוגנות</th><th>הערה</th></tr></thead>
+<tbody>
+<tr><td>דגל יחיד</td><td>✗</td><td>–</td><td>–</td><td>הבדיקה וההרמה לא אטומיות</td></tr>
+<tr><td>דגל לכל חוט</td><td>✓</td><td>✗</td><td>✗</td><td>שניהם מרימים ואז deadlock</td></tr>
+<tr><td>turn בלבד</td><td>✓</td><td>✗</td><td>–</td><td>מחייב כניסה לסירוגין</td></tr>
+<tr><td>Peterson</td><td>✓</td><td>✓</td><td>✓</td><td>n תאי זיכרון</td></tr>
+<tr><td>TAS / CAS</td><td>✓</td><td>✓</td><td>✗</td><td>invalidate בכל ניסיון</td></tr>
+<tr><td>Ticket</td><td>✓</td><td>✓</td><td>✓</td><td>כולם מחכים על אותו turn</td></tr>
+<tr><td>TTAS</td><td>✓</td><td>✓</td><td>✗</td><td>invalidation storm בכל שחרור</td></tr>
+<tr><td>Backoff</td><td>✓</td><td>✓</td><td>✗</td><td>צריך כוונון</td></tr>
+<tr><td>Anderson</td><td>✓</td><td>✓</td><td>✓ FCFS</td><td>זיכרון N·L</td></tr>
+<tr><td>CLH</td><td>✓</td><td>✓</td><td>✓ FCFS</td><td>זיכרון N+L, בעיה ב-NUMA</td></tr>
+<tr><td>pthread mutex</td><td>✓</td><td>✓</td><td>✓</td><td>היברידי: spin ואז futex</td></tr>
+</tbody></table></div>
+
+<div class="practice">
+<div class="mcq" data-a="1"><p>למה TTAS מהיר מ-TAS למרות שהם שקולים לוגית?</p>
+<button>כי הוא הוגן</button><button>כי בזמן ההמתנה הוא רק קורא מה-cache, בלי invalidates על ה-bus</button><button>כי הוא משתמש ב-futex</button>
+<div class="why">ב-TAS כל ניסיון הוא כתיבה, וכל כתיבה מציפה את ה-bus.</div></div>
+<div class="mcq" data-a="0"><p>מה היתרון של CLH על Anderson?</p>
+<button>זיכרון N+L במקום N·L</button><button>מהיר יותר ב-NUMA</button><button>אפשר לבטל המתנה בקלות</button>
+<div class="why">ב-CLH יש צומת אחד לכל חוט שמחכה, במקום מערך קבוע לכל מנעול.</div></div>
+</div>
+<a class="pn next" href="#sync">פרק הבא: 11. CV וסמפורים <span>←</span></a></section>
+<section class="ch view" id="sync"><a class="pn prev" href="#spinlocks"><span>→</span> פרק קודם: 10. ביצועי מנעולים</a><div class="chhead"><span class="chnum">פרק 11</span><h2>RW locks, משתני תנאי וסמפורים</h2></div>
+<p class="src">עמ' 108–119</p>
+<p>כשמגדירים אובייקט סנכרון קובעים לו <b>API</b> ותכונות שהוא מבטיח, ו<b>אסור להניח כלום</b> על הדרך שבה ישתמשו בו, חוץ מזה שמשתמשים בו נכון (למשל מאתחלים אותו לפני השימוש).</p>
+
+<h3>Reader-Writer lock</h3>
+<p>כמה קוראים יכולים להיות בפנים יחד, אבל כותב נכנס רק לבד. הקורא <b>הראשון</b> "סוגר את המחסום" (תופס את writelock), והקורא <b>האחרון</b> שיוצא פותח אותו.</p>
+<pre><code>void acquire_readlock() {
+  lock(&amp;readlock);                       // מגן על numReaders
+  if (++numReaders == 1) lock(&amp;writelock);
+  unlock(&amp;readlock);
+}
+void release_readlock() {
+  lock(&amp;readlock);
+  if (--numReaders == 0) unlock(&amp;writelock);
+  unlock(&amp;readlock);
+}
+void acquire_writelock() { lock(&amp;writelock); }
+void release_writelock() { unlock(&amp;writelock); }</code></pre>
+<div class="trap"><b>חיסרון:</b> <b>הרעבה של הכותב</b>. כל עוד ממשיכים להגיע קוראים, הכותב לא נכנס אף פעם. אפשר להפוך את העדיפות (ואז הקוראים מורעבים), או לסדר את הכניסה לפי תור הוגן, למשל בסגנון ticket.</div>
+
+<h3>Condition variable</h3>
+<p>הכלי הזה נועד ל<b>הודעות</b> בין חוטים: <code>wait</code> מרדים את החוט, <code>signal</code> מעיר חוט אחד, ו-<code>broadcast</code> מעיר את כולם. <code>wait</code> תמיד מקבל גם mutex: הוא משחרר אותו ונרדם <b>באופן אטומי</b>, ואחרי שהוא מתעורר הוא תופס את המנעול מחדש לפני שהוא חוזר.</p>
+<div class="trap"><b>Lost signal:</b> signal לא נשמר בשום מקום. אם אף חוט לא ממתין ברגע שנשלח signal, ההודעה אובדת, וחוט שיקרא ל-wait אחר כך ייחסם לנצח. הפתרון: משתנה מצב (<code>done</code>) שמשתנה <b>רק תחת המנעול, בשני הצדדים</b>.</div>
+<div class="grid2">
+<div class="card"><h4>A מחכה ל-B (נכון)</h4><pre><code>// A                      // B
+lock(&amp;m);                 lock(&amp;m);
+while (!done)             mmmBop();
+  wait(&amp;cv, &amp;m);          done = 1;
+baDuBop();                signal(&amp;cv);
+unlock(&amp;m);               unlock(&amp;m);</code></pre></div>
+<div class="card"><h4>למה <code>while</code> ולא <code>if</code></h4><p>צרכן 1 ממתין. היצרן מוסיף מוצר ושולח signal. לפני שצרכן 1 מספיק לתפוס את המנעול, <b>צרכן 2</b> נכנס ולוקח את המוצר. צרכן 1 ממשיך אחרי ה-wait בלי לבדוק שוב, ו-count יורד ל-−1. עם <code>while</code> הוא בודק את התנאי מחדש וחוזר לחכות.</p></div>
+</div>
+<div class="key"><b>כלל:</b> תמיד משתמשים ב-condition variable בתוך <code>while</code> שבודק את התנאי.</div>
+
+<h3>Producer / consumer (bounded buffer)</h3>
+<p>עם <b>CV אחד</b> וגודל MAX=1 יכול לקרות deadlock. שני צרכנים ממתינים. יצרן מוסיף מוצר ומעיר את צרכן 1. היצרן מנסה להוסיף עוד, רואה שהמאגר מלא ונרדם. צרכן 1 לוקח את המוצר ושולח signal, אבל ה-signal <b>מעיר את צרכן 2</b> במקום את היצרן. צרכן 2 רואה מאגר ריק ונרדם, ועכשיו כולם ישנים. הפתרון: <b>שני CVs</b>. צרכנים מחכים על <code>empty</code> ויצרנים מחכים על <code>full</code>.</p>
+<pre><code>// Consumer                      // Producer
+lock(&amp;m);                        lock(&amp;m);
+while (count == 0)               while (count == MAX)     // בשקף: count &lt; MAX
+  wait(&amp;empty, &amp;m);                wait(&amp;full, &amp;m);
+val = take(); --count;           put(v); ++count;
+signal(&amp;full);                   signal(&amp;empty);
+unlock(&amp;m);                      unlock(&amp;m);</code></pre>
+<p>ב-pthread: <code>pthread_cond_t</code>, <code>pthread_cond_wait(c, m)</code>, <code>pthread_cond_signal</code>, <code>pthread_cond_broadcast</code>, ובנוסף <code>pthread_cond_init</code> ו-<code>pthread_cond_destroy</code>.</p>
+
+<h3>Semaphore</h3>
+<pre><code>wait(&amp;s) / down / P :  { while (value &lt;= 0) sleep;  --value; }   // אטומי
+post(&amp;s) / up / V   :  { ++value; wake_one(); }                  // אטומי</code></pre>
+<p>לסמפור יש ערך שלם שתמיד ≥ 0. את הערך <b>אי אפשר לקרוא</b>, ואפשר לשנות אותו רק דרך wait ו-post. <b>אין lost signal</b>, כי הערך זוכר כמה post נעשו.</p>
+<div class="key"><b>ערך התחלתי = כמות המשאבים שזמינים ברגע האתחול.</b> מנעול → <b>1</b> (סמפור בינארי). Condition variable → <b>0</b> (עדיין אין הודעה). Throttling → כמה חוטים מותר להריץ במקביל (למשל 4, כך שבכל רגע מוקצים לכל היותר 4GB).</div>
+<h4>Bounded buffer עם סמפורים</h4>
+<pre><code>sem_init(&amp;empty, 0, MAX);  sem_init(&amp;full, 0, 0);  sem_init(&amp;mutex, 0, 1);
+// Producer                       // Consumer
+sem_wait(&amp;empty);                 sem_wait(&amp;full);
+sem_wait(&amp;mutex);                 sem_wait(&amp;mutex);
+buff[fill] = v;                   v = buff[use];
+fill = (fill+1) % MAX;            use = (use+1) % MAX;
+sem_post(&amp;mutex);                 sem_post(&amp;mutex);
+sem_post(&amp;full);                  sem_post(&amp;empty);</code></pre>
+<div class="trap"><b>שתי טעויות נפוצות:</b> (1) בלי <code>mutex</code> יש race על <code>fill</code>: שני יצרנים כותבים לאותו תא, ותא אחר נשאר ריק. (2) אם תופסים את <code>mutex</code> <b>לפני</b> <code>wait(&amp;full)</code> נוצר deadlock: הצרכן נרדם כשהוא מחזיק את המנעול, והיצרן לא יכול להיכנס ולהוסיף. ה-mutex צריך לעטוף רק את הגישה למערך.</div>
+<p>בלינוקס: <code>#include &lt;semaphore.h&gt;</code>, <code>sem_init(&amp;s, pshared, val)</code>. כש-pshared=1 הסמפור משותף לכמה תהליכים, וממשיך להיות משותף גם אחרי fork. בנוסף יש <code>sem_wait</code>, <code>sem_post</code> ו-<code>sem_destroy</code>.</p>
+
+<h3>הפילוסופים הסועדים</h3>
+<pre><code>void get_forks(int p) {
+  if (p == 4) { sem_wait(&amp;forks[right(p)]); sem_wait(&amp;forks[left(p)]); }
+  else        { sem_wait(&amp;forks[left(p)]);  sem_wait(&amp;forks[right(p)]); }
+}</code></pre>
+<p>בגרסה הנאיבית כל פילוסוף לוקח קודם את המזלג השמאלי. אם כולם עושים את זה באותו זמן, כולם מחכים למזלג הימני, ויש deadlock. <b>שוברים את הסימטריה</b>: פילוסוף אחד לוקח קודם את המזלג הימני. אז אין deadlock, אבל עדיין יכולה להיות הרעבה.</p>
+
+<div class="practice">
+<div class="mcq" data-a="1"><p>לאיזה ערך מאתחלים סמפור כדי שיתפקד כ-condition variable?</p>
+<button>1</button><button>0</button><button>MAX</button>
+<div class="why">בהתחלה עוד לא נשלחה אף הודעה, ולכן אין "משאב" זמין.</div></div>
+<div class="mcq" data-a="2"><p>למה צריך שני CVs ב-bounded buffer?</p>
+<button>בשביל ביצועים</button><button>כדי למנוע lost signal</button><button>כדי ש-signal לא יעיר חוט מהסוג הלא נכון ויגרום ל-deadlock</button>
+<div class="why">עם CV אחד, צרכן יכול להעיר צרכן אחר במקום יצרן.</div></div>
+<details class="q"><summary>כתבו barrier חד-פעמי ל-N חוטים עם סמפורים: כל חוט ממתין עד שכל N החוטים הגיעו.</summary><div class="ans"><pre><code>sem_t mutex = 1, turnstile = 0; int count = 0;
+void barrier() {
+  sem_wait(&amp;mutex);
+  if (++count == N)
+    for (int i = 0; i &lt; N; i++) sem_post(&amp;turnstile);
+  sem_post(&amp;mutex);
+  sem_wait(&amp;turnstile);
+}</code></pre>
+<p>החוט האחרון שמגיע "פותח" N מקומות, אחד לכל חוט. זה תרגיל נוסף שלא מופיע בסיכום. גרסה רב-פעמית, עם fetch_and_add, נמצאת בפרק התרגול.</p></div></details>
+</div>
+<a class="pn next" href="#deadlock">פרק הבא: 12. Deadlock <span>←</span></a></section>
+<section class="ch view" id="deadlock"><a class="pn prev" href="#sync"><span>→</span> פרק קודם: 11. CV וסמפורים</a><div class="chhead"><span class="chnum">פרק 12</span><h2>באגים במקביליות ו-Deadlock</h2></div>
+<p class="src">עמ' 120–126</p>
+<p>באגים בקוד מקבילי לא דטרמיניסטיים. גם מיליון הרצות תקינות לא מוכיחות כלום, ואפילו <code>printf</code> יכול "לתקן" באג, כי הוא משנה את התזמון. מחלקים את הבאגים לשני סוגים: <b>deadlock</b> ו-<b>non-deadlock</b>.</p>
+
+<h3>באגים שאינם deadlock</h3>
+<div class="grid2">
+<div class="card"><h4>Atomicity violation</h4>
+<pre><code>// T1                           // T2
+if (thd->proc_info)             thd->proc_info = NULL;
+  fputs(thd->proc_info, …);</code></pre>
+<p>הכוונה הייתה שהבדיקה והשימוש יקרו יחד, אטומית, אבל שום דבר לא הבטיח את זה. אם T2 רץ בין שתי השורות של T1, נקרא fputs על NULL. <b>תיקון:</b> מנעול סביב שני הקטעים.</p></div>
+<div class="card"><h4>Order violation</h4>
+<pre><code>// T1: init()                   // T2: mMain()
+mThread = PR_CreateThread(…);   mState = mThread->State;</code></pre>
+<p>הקוד מניח ש-T1 רץ קודם, ושום דבר לא מבטיח את זה. <b>תיקון:</b> condition variable עם דגל <code>mtInit</code> ו-<code>while (mtInit==0) wait</code>.</p></div>
+</div>
+
+<h3>Deadlock</h3>
+<pre><code>// T1                 // T2
+lock(&amp;L1);            lock(&amp;L2);
+lock(&amp;L2);            lock(&amp;L1);       // T1 ← L1 ← T2 ← L2 ← T1: מעגל</code></pre>
+<div class="trap"><b>מלכודת:</b> ל-deadlock freedom <b>אין הרכבה</b>. שני מנעולים שכל אחד מהם בנפרד deadlock-free יכולים ביחד ליצור deadlock. בנוסף, אנקפסולציה ו"קופסה שחורה" לא מסתדרות עם מנעולים: אם קוראים לפונקציה שתופסת מנעולים בפנים, לא יודעים באיזה סדר הם נתפסים.</div>
+<div class="key"><b>כדי ש-deadlock יקרה, כל 4 התנאים חייבים להתקיים יחד. כדי למנוע אותו, מספיק לשבור אחד מהם.</b></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>תנאי</th><th>מה זה</th><th>איך שוברים אותו</th><th>מחיר</th></tr></thead>
+<tbody>
+<tr><td><b>Circular wait</b></td><td>חוטים תופסים משאבים בסדר הפוך</td><td><b>סדר גלובלי קבוע</b> של תפיסת מנעולים (תמיד L1 ואחר כך L2)</td><td>לא תמיד אפשרי, למשל כשיש אנקפסולציה</td></tr>
+<tr><td><b>Hold and wait</b></td><td>חוט מחזיק משאב ובאותו זמן מחכה לאחר</td><td>מנעול <b>master</b> שעוטף את תפיסת כל המנעולים</td><td>פוגע במקביליות</td></tr>
+<tr><td><b>No preemption</b></td><td>אי אפשר לקחת מחוט מנעול שהוא מחזיק</td><td><code>trylock</code>: אם לא הצליח לתפוס, משחרר את מה שכבר תפס ומנסה מחדש</td><td><b>livelock</b>, שפותרים עם המתנה אקראית (backoff)</td></tr>
+<tr><td><b>Mutual exclusion</b></td><td>משאב בלעדי</td><td>מבני נתונים <b>lock-free</b> או wait-free שבנויים על CAS</td><td>קשה לכתוב, ולא תמיד מהיר יותר</td></tr>
+</tbody></table></div>
+<pre><code>// trylock עם backoff
+while (1) {
+  lock(&amp;L1);
+  if (trylock(&amp;L2)) break;       // הצלחנו לתפוס את שניהם
+  unlock(&amp;L1);
+  sleep(rand() % X);
+}</code></pre>
+<p><b>Livelock</b>: החוטים רצים ומבצעים פקודות, אבל המערכת לא מתקדמת. למשל, שני חוטים תופסים כל אחד מנעול, נכשלים ב-trylock, משחררים, ושוב ושוב באותו תזמון בדיוק.</p>
+
+<h3>Lock-free: הכנסה לרשימה עם CAS</h3>
+<pre><code>void insert(int value) {
+  node_t *n = malloc(sizeof(node_t));
+  n->value = value;
+  do {
+    n->next = head;
+  } while (!CompareAndSwap(&amp;head, n->next, n));   // אם head השתנה בינתיים, מנסים שוב
+}</code></pre>
+<p>אין המתנה, ולכן <b>אין deadlock</b>. אין גם livelock, כי אם ה-CAS שלי נכשל זה אומר שחוט אחר הצליח, והמערכת התקדמה. אבל חוט בודד <b>יכול להיות מורעב</b>. זה ההבדל בין lock-free (המערכת כולה תמיד מתקדמת) לבין wait-free (כל חוט מתקדם).</p>
+
+<div class="practice">
+<div class="mcq" data-a="3"><p>שבירה של איזה תנאי יוצרת סכנה של livelock?</p>
+<button>Circular wait</button><button>Hold and wait</button><button>Mutual exclusion</button><button>No preemption (trylock)</button>
+<div class="why">חוטים משחררים ומנסים שוב באותו תזמון, שוב ושוב.</div></div>
+<div class="mcq" data-a="0"><p>הכנסה ל-lock-free list עם CAS. מה מהבאים <b>כן</b> יכול לקרות?</p>
+<button>הרעבה של חוט מסוים</button><button>Deadlock</button><button>שני איברים שנכנסו נעלמים</button>
+<div class="why">המערכת כולה מתקדמת, אבל חוט מסוים יכול להפסיד ב-CAS שוב ושוב.</div></div>
+<details class="q"><summary>הפונקציה transfer(a, b) נועלת את a ואחר כך את b. חוט 1 קורא ל-transfer(x, y) וחוט 2 קורא ל-transfer(y, x). מה הבעיה, ואיך מתקנים אותה בלי מנעול master?</summary><div class="ans">יש circular wait, כי כל חוט נועל את המנעולים בסדר אחר. מתקנים עם סדר גלובלי: נועלים תמיד קודם את המנעול שהכתובת שלו נמוכה יותר, למשל <code>if (a &lt; b) {lock(a); lock(b);} else {lock(b); lock(a);}</code>.</div></details>
+</div>
+<a class="pn next" href="#multicpu">פרק הבא: 13. ריבוי מעבדים <span>←</span></a></section>
+<section class="ch view" id="multicpu"><a class="pn prev" href="#deadlock"><span>→</span> פרק קודם: 12. Deadlock</a><div class="chhead"><span class="chnum">פרק 13</span><h2>תזמון במערכת מרובת מעבדים</h2></div>
+<p class="src">עמ' 127–129</p>
+
+<h3>שתי בעיות חדשות: coherence ו-affinity</h3>
+<div class="grid2">
+<div class="card"><h4>Cache coherence</h4>
+<p>לכל מעבד יש cache משלו. אם מעבד 1 משנה את <code>a</code> רק ב-cache שלו, מעבד 2 עלול לקרוא ערך ישן מה-RAM. לעדכן את ה-RAM בכל כתיבה זה איטי מדי.</p>
+<p>הפתרון נמצא בחומרה, <b>snooping bus</b>: כל ה-caches מאזינים ל-bus. כשמעבד כותב ל-<code>a</code>, נשלחת הודעת invalidate וכולם זורקים את העותק הישן. מי שמבקש אחר כך את <code>a</code> מקבל אותו מהמעבד שמחזיק את העותק המעודכן.</p></div>
+<div class="card"><h4>Cache affinity</h4>
+<p>מעבד שהריץ חוט צבר ב-cache נתונים של החוט הזה. לכן עדיף להחזיר את החוט לאותו מעבד. במעבד אחר הוא יתחיל עם cache "קר" ויצטרך לטעון הכול מחדש.</p></div>
+</div>
+
+<h3>SQMS מול MQMS</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>SQMS: תור אחד משותף</th><th>MQMS: תור לכל מעבד</th></tr></thead>
+<tbody>
+<tr><td>איך</td><td>כל מעבד שסיים קוונטום לוקח את הג'וב הבא מהתור המשותף</td><td>ג'וב חדש משויך לתור של מעבד אחד ונשאר בו</td></tr>
+<tr><td>נעילות</td><td>חובה (תור משותף), וזה צוואר בקבוק</td><td>כמעט אין</td></tr>
+<tr><td>Cache affinity</td><td>גרוע: ג'ובים קופצים בין מעבדים</td><td>מצוין, באופן אוטומטי</td></tr>
+<tr><td>חלוקת עומס</td><td>טבעית</td><td><b>load imbalance</b>, ופותרים אותו עם migration ו-work stealing</td></tr>
+</tbody></table></div>
+
+<h4>דוגמה: 5 ג'ובים (A–E) על 4 מעבדים</h4>
+<p>ב-SQMS כל ג'וב שסיים קוונטום חוזר לסוף התור. התוצאה היא ש-A רץ על CPU1, אחר כך על CPU2, אחר כך על CPU3, וכן הלאה:</p>
+<pre><code>SQMS                     עם affinity (אידיאלי)
+CPU1: A E D C B          CPU1: A E A A A
+CPU2: B A E D C          CPU2: B B E B B
+CPU3: C B A E D          CPU3: C C C E C
+CPU4: D C B A E          CPU4: D D D D E</code></pre>
+<p>בשני התזמונים כל ג'וב מקבל 4 קוונטות, אבל בימני רק E נודד בין המעבדים.</p>
+
+<h4>Load imbalance ב-MQMS</h4>
+<p><code>Q0 → A</code>, <code>Q1 → B → D</code>: הג'וב A מקבל פי 2 זמן מעבד מ-B ומ-D בלי שום סיבה. ואם Q0 מתרוקן לגמרי, המעבד עומד בטל בזמן שיש ג'ובים שמחכים. במצב כזה זו כבר בעיית ביצועים, לא רק בעיית הוגנות.</p>
+<ul>
+<li><b>Migration</b>: מעבירים ג'וב לתור אחר. משלמים באובדן affinity, ובדרך כלל מרוויחים יותר. ב-<b>continuous migration</b> מעבירים כל הזמן ג'וב בין התורים, כך שבממוצע כולם מקבלים אותו זמן מעבד.</li>
+<li><b>Work stealing</b>: מעבד עם תור דל מציץ מדי פעם בתור של מעבד אחר, ואם יש שם הרבה ג'ובים הוא "גונב" כמה.</li>
+</ul>
+<div class="trap"><b>מלכודת:</b> ב-work stealing יש trade-off בתדירות ההצצה. הצצה תכופה מדי גורמת ל-overhead של סנכרון, ונדירה מדי משאירה load imbalance.</div>
+
+<h3>המתזמנים של Linux</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>מתזמן</th><th>מבנה</th><th>זמן בחירה</th><th>הערות</th></tr></thead>
+<tbody>
+<tr><td>O(1)</td><td>שני מערכי עדיפויות: active ו-expired (דומה ל-MLFQ)</td><td>O(1)</td><td>ג'וב שסיים את הקוונטום עובר ל-expired. כשה-active מתרוקן, מחליפים בין המערכים. משלב עדיפויות והוגנות.</td></tr>
+<tr><td>CFS</td><td>עץ אדום-שחור, ממוין לפי זמן הריצה שהצטבר</td><td>O(log N)</td><td>תמיד מריץ את מי שרץ הכי מעט. ג'וב חדש נכנס עם זמן 0. אחרי ריצה מכניסים אותו חזרה לעץ עם הערך החדש. הוגן ונמצא בשימוש היום.</td></tr>
+<tr><td>BF</td><td>תור אחד</td><td>מהיר</td><td>תומך ב-cache affinity, בלי work stealing</td></tr>
+</tbody></table></div>
+
+<div class="practice">
+<div class="mcq" data-a="1"><p>מה היתרון העיקרי של MQMS על SQMS?</p>
+<button>חלוקת עומס מושלמת בין המעבדים</button><button>cache affinity ומעט נעילות</button><button>זמן בחירה של O(1)</button>
+<div class="why">לכל מעבד תור משלו, ולכן ג'וב נשאר על אותו מעבד ואין תור משותף שצריך לנעול. החיסרון שלו הוא load imbalance.</div></div>
+<div class="mcq" data-a="2"><p>מה הבעיה המרכזית שפותר work stealing?</p>
+<button>cache coherence</button><button>הרעבה ב-MLFQ</button><button>load imbalance ב-MQMS</button>
+<div class="why">מעבד עם תור דל לוקח ג'ובים מתור עמוס של מעבד אחר.</div></div>
+</div>
+<a class="pn next" href="#sync-ex">פרק הבא: 14. תרגול מקביליות <span>←</span></a></section>
+<section class="ch view" id="sync-ex"><a class="pn prev" href="#multicpu"><span>→</span> פרק קודם: 13. ריבוי מעבדים</a><div class="chhead"><span class="chnum">פרק 14</span><h2>תרגול מבחן: מנעולים ואובייקטי סנכרון</h2></div>
+<p class="src">עמ' 130–138 (תרגול שיעור 10)</p>
+<div class="key"><b>שיטת עבודה במבחן:</b> כדי להראות שתכונה <b>לא</b> מתקיימת, מספיק להציג ריצה אחת (interleaving) שמפרה אותה. כדי להראות שתכונה <b>כן</b> מתקיימת, מניחים בשלילה, עוקבים אחרי סדר הקריאות והכתיבות ומגיעים לסתירה.</div>
+
+<h3>נכון / לא נכון</h3>
+<details class="q"><summary>אם יש הרעבה, בהכרח יש קיפאון.</summary><div class="ans"><b>לא נכון.</b> בהרעבה חוט אחד תקוע <b>בזמן שאחרים מתקדמים</b>. בקיפאון אף אחד לא מתקדם. כלומר הרעבה מעידה דווקא על כך שאין קיפאון.</div></details>
+<details class="q"><summary>אם יש קיפאון, בהכרח יש הרעבה.</summary><div class="ans"><b>לא נכון.</b> מאותה סיבה: בקיפאון כולם חסומים, ולכן אין "אחרים שמתקדמים". אף אחד מהמצבים לא גורר את השני.</div></details>
+<details class="q"><summary>בבעיית הפילוסופים הסועדים אפשר למנוע הרעבה.</summary><div class="ans"><b>נכון.</b> משתמשים במנעולים הוגנים. אפילו מנעול גלובלי אחד שהוא הוגן מונע הרעבה.</div></details>
+<details class="q"><summary>במערכת עם מעבד יחיד, חוטים יכולים לשפר ביצועים.</summary><div class="ans"><b>נכון.</b> בזכות חפיפה (overlap): בזמן שחוט אחד חסום על I/O, למשל קלט מהמשתמש, חוט אחר מחשב.</div></details>
+<details class="q"><summary>אם משתמשים רק בסמפורים שאינם בינאריים, ייתכן קיפאון.</summary><div class="ans"><b>נכון.</b> נניח s1=2 ו-s2=2. חוט 1 עושה <code>wait(s1); wait(s1); wait(s2)</code> וחוט 2 עושה <code>wait(s2); wait(s2); wait(s1)</code>. אם כל חוט מבצע את שתי הפקודות הראשונות שלו, שני הסמפורים יורדים ל-0, וכל חוט מחכה למשאב שהשני מחזיק. זו המתנה מעגלית.</div></details>
+<details class="q"><summary>מנעול מונע context switch בתוך הקטע הקריטי.</summary><div class="ans"><b>לא נכון.</b> מנעול רק מונע מחוט אחר להיכנס לאותו קטע קריטי. context switch עדיין יכול לקרות באמצע. נעילה היא לא ביטול פסיקות.</div></details>
+<details class="q"><summary>במחשב עם מעבד יחיד עדיף מנעול שלא מבצע spinning.</summary><div class="ans"><b>נכון.</b> כל עוד אני רץ, מי שמחזיק את המנעול לא רץ, ולכן גם לא ישחרר אותו. עדיף לוותר על המעבד (yield או חסימה). עם כמה מעבדים התשובה תלויה במנעול: עם TAS או TTAS ה-spinning פוגע בביצועים, ועם CLH או Anderson יש לו טעם.</div></details>
+
+<h3>תרגיל 1: מנעול עם turn = i</h3>
+<pre><code>int turn;
+void lock(int i)   { turn = i; while (turn != i); }
+void unlock(int i) { turn = 1-i; }</code></pre>
+<details class="q"><summary>האם המנעול מקיים מניעה הדדית, deadlock freedom והוגנות?</summary><div class="ans">
+<p><b>מניעה הדדית: לא.</b> חוט 0 כותב turn=0 ויוצא מה-while מיד. חוט 1 כותב turn=1 ויוצא גם הוא. שניהם בקטע הקריטי באותו זמן.</p>
+<p><b>Deadlock freedom: כן.</b> נניח בשלילה ששני החוטים תקועים ב-while. אז turn≠0 וגם turn≠1, אבל ל-turn נכתבים רק הערכים 0 ו-1. סתירה.</p>
+<p><b>הוגנות: לא.</b> חוט 0 כותב turn=0, ואז חוט 1 כותב turn=1 ונכנס. חוט 0 תקוע. חוט 1 משחרר (turn=0), וממש לפני שחוט 0 בודק את התנאי, חוט 1 קורא שוב ל-lock וכותב turn=1. אפשר לחזור על זה לנצח.</p>
+</div></details>
+<div class="trap"><b>מלכודת:</b> חוט שתופס משאב ולא משחרר אותו לעולם הוא באג, לא הרעבה. בהרעבה מישהו אחר <b>תופס ומשחרר</b> שוב ושוב, ואני אף פעם לא מצליח להיכנס.</div>
+
+<h3>תרגיל 2: מנעול עם turn = 1-i</h3>
+<pre><code>int turn;
+void lock(int i)   { turn = 1-i; while (turn != i); }
+void unlock(int i) { turn = 1-i; }</code></pre>
+<details class="q"><summary>אותה שאלה: מניעה הדדית, deadlock freedom והוגנות?</summary><div class="ans">
+<p><b>מניעה הדדית: כן.</b> נניח בשלילה ששני החוטים בקטע הקריטי. חוט 0 כתב turn←1 ואחר כך ראה turn==0, ולכן מישהו כתב 0 אחרי הכתיבה שלו, וזה יכול להיות רק חוט 1. חוט 1 כתב turn←0 ואחר כך ראה turn==1, אבל אחרי הכתיבה האחרונה (0) אף אחד לא כתב 1. סתירה.</p>
+<pre><code>0: turn ← 1
+1: turn ← 0
+0: turn == 0  ✓
+1: turn == 1  ✗ סתירה</code></pre>
+<p><b>Deadlock freedom: לא.</b> אם רק חוט 0 מנסה לתפוס את המנעול, הוא כותב turn=1 ונתקע לנצח. אף אחד לא מבטיח שחוט 1 יגיע לשחרר אותו.</p>
+<p><b>הוגנות: כן.</b> נניח שחוט 1 תקוע ורואה תמיד turn=0, ובינתיים חוט 0 נכנס ויוצא. בפעם הבאה שחוט 0 קורא ל-lock הוא כותב turn=1, ואז חוט 0 עצמו לא יוכל להיכנס עד שמישהו יכתוב 0. רק חוט 1 כותב 0, וזה קורה כשהוא נכנס. לכן חוט 1 ייכנס.</p>
+</div></details>
+<div class="scroll"><table><thead><tr><th></th><th>מנעול 1 (turn = i)</th><th>מנעול 2 (turn = 1-i)</th></tr></thead>
+<tbody><tr><td>מניעה הדדית</td><td>✗</td><td>✓</td></tr><tr><td>deadlock freedom</td><td>✓</td><td>✗ (כשחוט אחד לבד)</td></tr><tr><td>הוגנות</td><td>✗</td><td>✓</td></tr></tbody></table></div>
+<div class="trap"><b>מלכודת:</b> deadlock freedom חייב להתקיים גם כשרק חוט אחד מנסה לתפוס את המנעול. אסור להניח ששני החוטים משתתפים.</div>
+
+<h3>תרגיל 3: מנעול חד-פעמי עם check_add</h3>
+<p>מנעול חד-פעמי אין לו unlock. <code>lock</code> מחזיר 1 רק לחוט <b>הראשון</b> ו-0 לכל השאר. נתונה פקודה אטומית:</p>
+<pre><code>int check_add(int *p, int C) {
+  assert(*p &lt; C);        // קורס אם המונה כבר ≥ C
+  return (++*p == C);
+}</code></pre>
+<details class="q"><summary>א. מנעול ל-2 חוטים עם תא זיכרון אחד</summary><div class="ans">
+<p><code>check_add(lock,1)</code> לא טוב: החוט השני מקריס את התוכנית.</p>
+<p><code>check_add(lock,2)</code> לא טוב: דווקא החוט <b>השני</b> מקבל 1. ייתכן שהחוט השני לא יגיע לעולם, ואז הראשון נכשל למרות שהמנעול פנוי.</p>
+<p><b>נכון:</b></p>
+<pre><code>init(int *lock)  { *lock = 0; }
+lock2(int *lock) { return !check_add(lock, 2); }  // ראשון: 0→1, מחזיר !0 = 1</code></pre></div></details>
+<details class="q"><summary>ב. מנעול ל-3 חוטים עם שני תאי זיכרון</summary><div class="ans">
+<p><code>!check_add(l,3)</code> לא טוב: גם הראשון (0→1) וגם השני (1→2) מקבלים 1, כלומר שני חוטים "זוכים".</p>
+<p>הרעיון: <code>check_add(L1,3)</code> מזהה את החוט <b>האחרון</b> מבין השלושה. הוא מפסיד, והשניים הראשונים מתחרים על lock2:</p>
+<pre><code>init3(int *L1, int *L2) { *L1 = 0; *L2 = 0; }
+lock3(int *L1, int *L2) {
+  if (check_add(L1, 3)) return 0;   // החוט השלישי מפסיד
+  else return lock2(L2);            // שני הראשונים מתחרים
+}</code></pre></div></details>
+<details class="q"><summary>ג. מנעול ל-N חוטים</summary><div class="ans">
+<p>מכלילים את הרעיון: בכל שלב האחרון מפסיד, עד שנשארים שני חוטים ומשתמשים ב-lock2.</p>
+<pre><code>// רקורסיבי
+lockN(...) {
+  if (N == 2) return lock2(...);
+  if (check_add(cnt_N, N)) return 0;
+  return lock_{N-1}(...);
+}
+// איטרטיבי, מערך arr של N-1 תאים מאופסים
+for (int i = 0; i &lt; N-2; ++i)
+  if (check_add(&amp;arr[i], N-i)) return 0;
+return lock2(&amp;arr[N-2]);</code></pre>
+<div class="trap"><b>שימו לב:</b> בשקף ה-<code>return lock2</code> כתוב בתוך הלולאה. הכוונה היא אחרי הלולאה, כמו שכתוב כאן.</div></div></details>
+
+<h3>תרגיל 4: FlakyLock</h3>
+<pre><code>typedef struct { int turn; int busy; } FlakyLock;
+void init(FlakyLock *l) { l->busy = 0; }
+void lock(FlakyLock *l, int me) {
+  do {
+    do { l->turn = me; } while (l->busy);
+    l->busy = 1;
+  } while (l->turn != me);
+}
+void unlock(FlakyLock *l) { l->busy = 0; }</code></pre>
+<details class="q"><summary>מניעה הדדית? deadlock freedom?</summary><div class="ans">
+<p>אבחנה מהירה: מנעול לכל מספר חוטים שבנוי רק מ-load ו-store דורש לפחות N משתנים. כאן יש שניים, ולכן לפחות אחת התכונות חייבת להיכשל.</p>
+<p><b>Deadlock freedom: לא.</b> חוט 1 כותב turn=1, רואה busy=0 וכותב busy=1. לפני שהוא בודק את turn, חוט 2 כותב turn=2 ונתקע בלולאה הפנימית (busy=1). חוט 1 רואה turn≠1 ומסתובב שוב, ועכשיו גם הוא תקוע בלולאה הפנימית. שניהם תקועים לנצח.</p>
+<p><b>מניעה הדדית: כן.</b> חוט 1 נכנס, כלומר ביצע turn←1, ראה busy==0, כתב busy←1 וראה turn==1. הכתיבה האחרונה של חוט 2 ל-turn לפני שנכנס חייבת להיות בין turn←1 ל-turn==1 של חוט 1, אחרת חוט 1 היה רואה 2. אבל אחרי הכתיבה הזו חוט 2 צריך לראות busy==0, וזה בלתי אפשרי כי busy כבר 1 (או שחוט 1 ראה את busy אחרי הכתיבה של חוט 2). סתירה.</p></div></details>
+
+<h3>תרגיל 5: Barrier</h3>
+<p><code>checkin</code> חוסם עד ש-N חוטים קראו לו. אחרי זה כולם ממשיכים. אפשר להשתמש בו שוב ושוב.</p>
+<details class="q"><summary>א. מימוש עם מערך של N תאים (מאופסים), בלי פעולות אטומיות</summary><div class="ans">
+<pre><code>void checkin(Barrier *bar, int i) {
+  ++bar->arr[i];                        // הסבב שלי
+  for (int x = 0; x &lt; bar->N; ++x)
+    while (bar->arr[x] &lt; bar->arr[i]);  // מחכה שכולם יגיעו לסבב שלי
+}</code></pre>
+<p>כל חוט כותב רק לתא שלו, ולכן אין race.</p>
+<div class="trap"><b>מלכודת:</b> התנאי הוא <code>&lt;</code> ולא <code>!=</code>. חוט מהיר שכבר עבר לסבב הבא (התא שלו גדול יותר) לא צריך לעכב את האחרים.</div></div></details>
+<details class="q"><summary>ב. מימוש עם זיכרון מינימלי (מותר להשתמש בפעולות אטומיות)</summary><div class="ans">
+<p>שני תאים מספיקים: N ו-sum.</p>
+<pre><code>typedef struct { int N; int sum; } Barrier;   // sum = 0
+void checkin(Barrier *b) {
+  int v = fetch_and_add(&amp;b->sum, 1);   // הערך הקודם
+  while (b->sum / b->N == v / b->N);   // v/N = מספר הסבב שלי
+}</code></pre>
+<p>החוט ממתין כל עוד הסבב הנוכחי (sum/N) הוא עדיין הסבב שלו. כשהחוט ה-N בסבב מגדיל את sum, הסבב מתקדם וכולם משתחררים.</p>
+<div class="trap"><b>שימו לב:</b> בכתב היד התנאי הועתק כ-<code>while (v/N &lt;= sum/N)</code>. בצורה הזו הלולאה לא מסתיימת אף פעם. התנאי הנכון הוא <code>sum/N == v/N</code>, או באופן שקול <code>sum/N &lt;= v/N</code>.</div></div></details>
+<a class="pn next" href="#io">פרק הבא: 15. I/O ודיסקים <span>←</span></a></section>
+<section class="ch view" id="io"><a class="pn prev" href="#sync-ex"><span>→</span> פרק קודם: 14. תרגול מקביליות</a><div class="chhead"><span class="chnum">פרק 15</span><h2>התקני I/O, דיסק קשיח ותזמון דיסק</h2></div>
+<p class="src">עמ' 139–151</p>
+
+<h3>התקן קנוני ופרוטוקול</h3>
+<p>CPU ו-RAM מחוברים ב-memory bus, שהוא המהיר ביותר. אחריו בא ה-general I/O bus (PCI), ואחריו ה-peripheral bus (SATA, USB). ככל שה-bus רחוק יותר מהמעבד הוא איטי יותר, אבל גם ההתקנים שמחוברים אליו איטיים. כלפי חוץ, ההתקן חושף <b>3 רגיסטרים</b>: <b>status</b> (עסוק או פנוי), <b>command</b> (מה לבצע) ו-<b>data</b> (הנתונים).</p>
+<pre><code>while (STATUS == BUSY) ;       // polling
+write DATA                     // PIO: המעבד עצמו מעתיק את הנתונים
+write COMMAND                  // ההתקן מתחיל לעבוד
+while (STATUS == BUSY) ;       // מחכים שיסיים</code></pre>
+<div class="scroll"><table class="stack"><thead><tr><th>שיפור</th><th>מה הוא פותר</th><th>מחיר או חיסרון</th></tr></thead><tbody>
+<tr><td><b>Interrupts</b></td><td>במקום polling התהליך נחסם, ובינתיים רץ תהליך אחר. ההתקן מודיע בפסיקה כשהוא מסיים</td><td>כל פסיקה עולה context switch. בהתקן מהיר מאוד עדיף polling, ושטף של פסיקות יכול לגרום ל-<b>livelock</b>. הפתרון: <b>two-phased</b>, כלומר polling קצר ואם לא הספיק עוברים לפסיקה</td></tr>
+<tr><td><b>DMA</b></td><td>המעבד לא מעתיק בעצמו. נותנים ל-DMA כתובת ב-RAM, כמות ויעד, והוא מטפל גם בהעברה גדולה ושולח פסיקה רק בסוף</td><td>צריך רכיב חומרה נוסף</td></tr>
+<tr><td><b>in/out</b></td><td>פקודות מכונה <b>מיוחסות</b> שמדברות עם התקן</td><td>עובדות רק ב-kernel mode, ולכן מהמשתמש כל גישה היא קריאת מערכת</td></tr>
+<tr><td><b>Memory-mapped I/O</b></td><td>ממפים את ההתקן או קובץ לאזור בזיכרון, ואז ניגשים אליו כמו למערך, בלי syscall בכל גישה (למשל mmap)</td><td>מערכת ההפעלה ממפה רק דברים שמותר למשתמש לגשת אליהם</td></tr>
+</tbody></table></div>
+<p><b>Device driver</b> מממש ממשק אחיד מול התקן מסוים ורץ ב-kernel mode. בלינוקס בערך 70% מהקוד הם דרייברים, והם המקור העיקרי לבאגים.</p>
+
+<h3>מבנה הדיסק</h3>
+<p>מבחינת מערכת ההפעלה הדיסק הוא מערך של <b>סקטורים בגודל 512B</b>. אטומיות מובטחת רק לסקטור אחד. כתיבה של כמה סקטורים יכולה להיכתב רק בחלקה (<b>torn write</b>), ואין התחייבות לסדר. המונחים: platter (צלחת), surface (משטח, שניים לכל צלחת), spindle (ציר), track (מסילה), cylinder (אותה מסילה בכל המשטחים), sector, ו-head על arm. בין הסקטורים יש servo burst שבעזרתו הראש מכייל את המיקום שלו.</p>
+<div class="key"><b>T<sub>I/O</sub> = T<sub>seek</sub> + T<sub>rotation</sub> + T<sub>transfer</sub></b> &nbsp;·&nbsp; <b>R<sub>I/O</sub> = Size / T<sub>I/O</sub></b><br>
+seek לוקח 4–10ms (כולל settling של 0.5–2ms). ממוצע rotation הוא <b>חצי סיבוב</b>: ב-7200 RPM, 60/7200 = 8.3ms לסיבוב, כלומר בממוצע 4.15ms. ב-15000 RPM זה 4ms לסיבוב, כלומר בממוצע 2ms.</div>
+
+<h4>Cheetah מול Barracuda</h4>
+<div class="scroll"><table><thead><tr><th></th><th>Cheetah 15K</th><th>Barracuda</th></tr></thead><tbody>
+<tr><td>RPM, avg seek, max transfer</td><td>15,000 · 4ms · 125MB/s</td><td>7,200 · 9ms · 105MB/s</td></tr>
+<tr><td>T<sub>rotation</sub> (ממוצע)</td><td>2ms</td><td>4.2ms</td></tr>
+<tr><td>transfer של 4KB</td><td>≈30µs</td><td>≈38µs</td></tr>
+<tr><td>transfer של 100MB</td><td>800ms</td><td>950ms</td></tr>
+<tr><td><b>קצב אקראי (4KB)</b></td><td>4KB/6ms ≈ <b>0.66MB/s</b></td><td>4KB/13.2ms ≈ <b>0.31MB/s</b></td></tr>
+<tr><td><b>קצב סדרתי (100MB)</b></td><td>100MB/806ms ≈ <b>125MB/s</b></td><td>100MB/960ms ≈ <b>105MB/s</b></td></tr>
+</tbody></table></div>
+<div class="bar"><span>Cheetah סדרתי</span><i style="width:62%"></i>125</div>
+<div class="bar"><span>Cheetah אקראי</span><i style="width:0.5%"></i>0.66</div>
+<div class="trap"><b>מלכודת:</b> בגישה אקראית ה-transfer זניח, ו-seek ו-rotation הם כמעט כל הזמן. בגישה סדרתית משלמים seek ו-rotation פעם אחת בלבד. הפער הוא בערך פי 200.</div>
+<details class="q"><summary>מה הזמן להעביר 512 בתים בקצב של 100MB/s? ומה הקצב האפקטיבי אם T<sub>I/O</sub> = 10ms?</summary><div class="ans">512 · 1000 / (100 · 1024²) ms ≈ 5µs, כלומר זניח. הקצב האפקטיבי הוא 512B / 0.01s = 51,200 B/s ≈ 0.049MB/s.</div></details>
+
+<h3>שיפורים בתוך הדיסק</h3>
+<ul>
+<li><b>Track skew</b>: הסקטורים במסילה הבאה מוזזים קצת, כך שאחרי seek למסילה הבאה הסקטור העוקב מגיע בדיוק בזמן ולא צריך לחכות סיבוב שלם.</li>
+<li><b>Multi-zone</b>: במסילות החיצוניות יש יותר סקטורים.</li>
+<li><b>Track buffer (cache)</b>: בזמן שהראש מחכה לסיבוב, הדיסק קורא את מה שעובר מתחתיו (read-ahead).</li>
+<li><b>Write-through</b> כותב מיד. <b>Write-back</b> אוסף כתיבות ומהיר יותר, אבל הסדר לא מובטח ונתונים יכולים לאבד בנפילת מתח.</li>
+</ul>
+
+<h3>תזמון דיסק</h3>
+<p>בניגוד לתזמון תהליכים, כאן <b>אפשר לדעת כמה זמן תיקח כל בקשה</b>. אבל רק הדיסק יודע את זה, כי מערכת ההפעלה לא מכירה את הגיאומטריה שלו.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>אלגוריתם</th><th>רעיון</th><th>הערות</th></tr></thead><tbody>
+<tr><td>FCFS</td><td>לפי סדר ההגעה</td><td>300001, 700001, 300002… לוקח כ-60ms. אם ממיינים, 20ms</td></tr>
+<tr><td>SSTF</td><td>הבקשה הקרובה ביותר (לפי מספר הסקטור)</td><td>מערכת ההפעלה יכולה לממש אותו. <b>הרעבה</b></td></tr>
+<tr><td>SPTF</td><td>זמן ה-positioning הקצר ביותר (seek + rotation)</td><td>רק <b>בתוך הדיסק</b>. מטפל בקבוצה של בקשות ואז עובר לקבוצה הבאה, ולכן אין הרעבה</td></tr>
+<tr><td>SCAN (מעלית)</td><td>sweep בכיוון אחד, אחר כך בכיוון ההפוך</td><td>בקשות באמצע הדיסק מקבלות יחס מועדף</td></tr>
+<tr><td>F-SCAN</td><td>בקשות שמגיעות בזמן sweep מחכות ל-sweep הבא</td><td>מונע הרעבה של בקשות רחוקות</td></tr>
+<tr><td>C-SCAN</td><td>מטפל רק בדרך למעלה, וחוזר להתחלה בלי לטפל בכלום</td><td>הוגן לכל המיקומים</td></tr>
+</tbody></table></div>
+<div class="trap"><b>מלכודת:</b> הראש בסקטור 30, ויש בקשות ל-16 ול-8. איזו קודם? זה תלוי אם seek קצר מ-rotation, ובדיסקים מודרניים שניהם בערך באותו סדר גודל. מערכת ההפעלה לא יכולה לדעת, ולכן היא שולחת לדיסק קבוצת בקשות והוא מסדר אותן. מערכת ההפעלה כן <b>ממזגת</b> בקשות סמוכות (33 ו-34 הופכות לבקשה אחת). בגלל זה קיים <code>flush</code>.</div>
+
+<div class="practice">
+<div class="mcq" data-a="1"><p>למה SPTF ממומש בתוך הדיסק ולא במערכת ההפעלה?</p>
+<button>כי הוא דורש פסיקות</button><button>כי רק הדיסק מכיר את הגיאומטריה ואת המיקום של הראש</button><button>כי הוא גורם להרעבה</button>
+<div class="why">מערכת ההפעלה רואה רק מספרי סקטורים.</div></div>
+<div class="mcq" data-a="0"><p>מתי עדיף polling על פני interrupts?</p>
+<button>כשההתקן מהיר מאוד</button><button>כשההתקן איטי מאוד</button><button>תמיד</button>
+<div class="why">פסיקה עולה context switch, וכשההתקן מהיר זה יקר יותר מלחכות.</div></div>
+</div>
+<a class="pn next" href="#raid">פרק הבא: 16. RAID <span>←</span></a></section>
+<section class="ch view" id="raid"><a class="pn prev" href="#io"><span>→</span> פרק קודם: 15. I/O ודיסקים</a><div class="chhead"><span class="chnum">פרק 16</span><h2>RAID</h2></div>
+<p class="src">עמ' 151–157</p>
+<p><b>RAID</b> הוא דיסק <b>לוגי</b> אחד שבנוי מכמה דיסקים פיזיים, ומערכת ההפעלה לא יודעת שהוא מורכב. הרעיון דומה לזיכרון וירטואלי, ואפשר לממש אותו בחומרה או בתוכנה. המטרות הן <b>מהירות</b> (מקביליות), <b>נפח</b> ו<b>אמינות</b>. משווים RAIDs לפי capacity, reliability (כמה דיסקים יכולים להתקלקל בלי לאבד מידע) ו-performance. סימונים: N דיסקים, B נפח של דיסק, S קצב סדרתי של דיסק, R קצב אקראי של דיסק (S &gt; R), ו-D זמן של פעולה אחת.</p>
+
+<div class="grid2">
+<div class="card"><h4>RAID-0: Striping</h4>
+<pre><code>chunk=1         chunk=2
+D0 D1 D2 D3     D0 D1 D2 D3
+ 0  1  2  3      0  2  4  6
+ 4  5  6  7      1  3  5  7</code></pre>
+<p><b>Stripe</b> היא שורה אחת של chunks על פני כל הדיסקים. chunk קטן נותן יותר מקביליות לבקשה אחת, אבל כל הדיסקים צריכים להתמקם. chunk גדול מקטין את זמן ה-positioning. ערך מקובל: 64KB.</p>
+<p>אין שום יתירות: אם דיסק אחד נופל, הנתונים אבדו.</p></div>
+<div class="card"><h4>RAID-1 (10): Mirroring</h4>
+<pre><code>D0 D1 D2 D3
+ 0  0  1  1
+ 2  2  3  3</code></pre>
+<p>כל בלוק נשמר L פעמים (mirroring level, בדרך כלל 2), וזוגות הדיסקים מחוברים ב-RAID-0. במקרה הגרוע אפשר לאבד L−1 דיסקים, ובמקרה הטוב N/2 (דיסק אחד מכל זוג).</p>
+<p>כל כתיבה הולכת לכל העותקים.</p></div>
+<div class="card"><h4>RAID-4: Parity disk</h4>
+<pre><code>D0 D1 D2 D3
+ 0  1  2  P(0⊕1⊕2)
+ 3  4  5  P(3⊕4⊕5)</code></pre>
+<p>ה-XOR מאפשר לשחזר כל דיסק שנפל: מחשבים XOR של כל השאר. דוגמה: 101 ⊕ 010 ⊕ 000 ⊕ 001 = 110.</p>
+<p>דיסק ה-parity הוא <b>צוואר בקבוק</b>, כי כל כתיבה עוברת דרכו.</p></div>
+<div class="card"><h4>RAID-5: Rotating parity</h4>
+<pre><code>D0 D1 D2 D3
+ 0  1  2  P
+ 3  4  P  5</code></pre>
+<p>ה-parity מפוזר בין כל הדיסקים, וכך כמה כתיבות קטנות יכולות לרוץ במקביל. RAID-5 טוב יותר מ-RAID-4 בכל פרמטר.</p></div>
+</div>
+
+<h3>Small-write problem</h3>
+<p>כתיבה אקראית לבלוק אחד ב-RAID-4 או RAID-5 מחייבת לעדכן גם את ה-parity:</p>
+<ul><li><b>Additive</b>: קוראים את כל שאר הבלוקים ב-stripe, מחשבים parity חדש וכותבים.</li>
+<li><b>Subtractive</b>: קוראים את הבלוק הישן ואת ה-parity הישן. P<sub>new</sub> = (old ⊕ new) ⊕ P<sub>old</sub>. סך הכול 2 קריאות ו-2 כתיבות, ולכן latency של 2D וקצב R/2 לכל דיסק.</li></ul>
+<p>ב-RAID-4 כל הכתיבות עוברות דרך דיסק ה-parity, ולכן הקצב הכולל הוא <b>R/2</b>. ב-RAID-5 אפשר להריץ N/2 כתיבות כאלה במקביל, ולכן הקצב הוא (R/2)·(N/2) = <b>(N/4)·R</b>.</p>
+
+<h3>טבלת הסיכום (למבחן)</h3>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Capacity</th><th>Reliability</th><th>Seq R</th><th>Seq W</th><th>Rand R</th><th>Rand W</th><th>Write latency</th></tr></thead>
+<tbody>
+<tr><td><b>RAID-0</b></td><td>N·B</td><td>0</td><td>N·S</td><td>N·S</td><td>N·R</td><td>N·R</td><td>D</td></tr>
+<tr><td><b>RAID-1</b></td><td>N·B/2</td><td>1 (במקרה הטוב N/2)</td><td>(N/2)·S</td><td>(N/2)·S</td><td>N·R</td><td>(N/2)·R</td><td>D</td></tr>
+<tr><td><b>RAID-4</b></td><td>(N−1)·B</td><td>1</td><td>(N−1)·S</td><td>(N−1)·S</td><td>(N−1)·R</td><td>R/2</td><td>2D</td></tr>
+<tr><td><b>RAID-5</b></td><td>(N−1)·B</td><td>1</td><td>(N−1)·S</td><td>(N−1)·S</td><td>N·R</td><td>(N/4)·R</td><td>2D</td></tr>
+</tbody></table></div>
+<div class="trap"><b>פער בין הסיכום לטבלה:</b> בטקסט של הסיכום כתוב שקריאה סדרתית ב-RAID-1 וב-RAID-5 היא N·S. בטבלה, שלקוחה מ-OSTEP, כתוב (N/2)·S ו-(N−1)·S. ההסבר: בקריאה סדרתית כל דיסק "מדלג" על בלוקים של עותק או של parity, ולכן הוא מנוצל רק בחלקו. במבחן כדאי ללכת לפי הטבלה ולהסביר את הנימוק. בנוסף, ב-RAID-0 קריאה אקראית היא N·R (בסיכום כתוב בטעות N·S).</div>
+<div class="key"><b>מה לבחור:</b> ביצועים בלבד, בלי אמינות → RAID-0. ביצועים אקראיים יחד עם אמינות → RAID-1. נפח יחד עם אמינות, או I/O סדרתי → RAID-5. אף פעם לא RAID-4.</div>
+
+<div class="practice">
+<details class="q"><summary>4 דיסקים של 1TB, כל אחד עם S = 100MB/s ו-R = 1MB/s. חשבו נפח, קצב כתיבה אקראית וקצב קריאה סדרתית ל-RAID-0, RAID-1, RAID-4 ו-RAID-5.</summary><div class="ans">
+<p>RAID-0: נפח 4TB, כתיבה אקראית 4MB/s, קריאה סדרתית 400MB/s.</p>
+<p>RAID-1: נפח 2TB, כתיבה אקראית 2MB/s, קריאה סדרתית 200MB/s.</p>
+<p>RAID-4: נפח 3TB, כתיבה אקראית 0.5MB/s, קריאה סדרתית 300MB/s.</p>
+<p>RAID-5: נפח 3TB, כתיבה אקראית 4/4 · 1 = 1MB/s, קריאה סדרתית 300MB/s.</p></div></details>
+<div class="mcq" data-a="2"><p>איזו בעיה של RAID-4 פותר RAID-5?</p>
+<button>נפח האחסון</button><button>הקריאה הסדרתית</button><button>צוואר הבקבוק בכתיבות אקראיות (דיסק parity יחיד)</button>
+<div class="why">ה-parity מפוזר בין הדיסקים, ולכן כתיבות קטנות לא ממתינות כולן לאותו דיסק.</div></div>
+</div>
+<a class="pn next" href="#fs">פרק הבא: 17. מערכת קבצים <span>←</span></a></section>
+<section class="ch view" id="fs"><a class="pn prev" href="#raid"><span>→</span> פרק קודם: 16. RAID</a><div class="chhead"><span class="chnum">פרק 17</span><h2>מערכת קבצים: ממשק ומימוש</h2></div>
+<p class="src">עמ' 158–172</p>
+
+<h3>inode: הקובץ מנקודת המבט של הגרעין</h3>
+<p><b>קובץ</b> הוא מערך של בתים. לכל קובץ יש <b>inode</b> עם מספר ייחודי בתוך מערכת הקבצים (רואים אותו עם <code>ls -i</code>). ה-inode מחזיק את ה-<b>metadata</b>: סוג (קובץ, תיקייה או link), בעלים (UID), הרשאות rwx, גודל בבתים, מצביעים לבלוקי הנתונים, זמני גישה ויצירה, ו-<b>links count</b>. השם של הקובץ <b>לא</b> נמצא ב-inode.</p>
+<p><b>תיקייה</b> היא קובץ רגיל שה-type שלו dir, והתוכן שלו הוא טבלה של רשומות <code>שם → מספר inode</code>. בכל תיקייה יש תמיד את <code>.</code> (היא עצמה) ואת <code>..</code> (תיקיית האב). השורש <code>/</code> הוא תמיד <b>inode 2</b>.</p>
+<div class="scroll"><table><thead><tr><th>inum</th><th>reclen</th><th>strlen</th><th>name</th></tr></thead>
+<tbody><tr><td>5</td><td>12</td><td>2</td><td>.</td></tr><tr><td>2</td><td>12</td><td>3</td><td>..</td></tr><tr><td>12</td><td>12</td><td>4</td><td>foo</td></tr><tr><td>13</td><td>12</td><td>4</td><td>bar</td></tr><tr><td>24</td><td>36</td><td>28</td><td>foobar_is_a_pretty_longname</td></tr></tbody></table></div>
+<p>תיקייה נוצרת עם <code>mkdir</code> ונקראת עם <code>readdir</code>. <b>אין writedir</b>: את תוכן התיקייה משנים רק בעקיפין, כשיוצרים, מוחקים או משנים שם של קובץ.</p>
+
+<h3>איך הגענו ל-API: שלושה ניסיונות</h3>
+<ol class="steps">
+<li><code>read(inode, buf, n)</code> + <code>seek(inode, off)</code>: למשתמש קשה לזכור מספרים, וה-offset משותף לכל התהליכים. אם תהליך אחד עושה seek, הוא משנה את המיקום גם לתהליך השני.</li>
+<li><code>read(path, buf, offset, n)</code>: נוח, אבל כל קריאה מתרגמת את הנתיב מחדש, וזה יקר מאוד.</li>
+<li><code>fd = open(path, flags, mode)</code> ואחר כך <code>read(fd,…)</code>, <code>write(fd,…)</code>, <code>close(fd)</code>: מתרגמים את הנתיב פעם אחת, וה-offset נשמר בגרעין.</li>
+</ol>
+
+<h3>file descriptors</h3>
+<p>לכל תהליך יש <b>fd table</b>: מערך של מצביעים ל-<b>file objects</b> שנמצאים בגרעין. כל file object מחזיק inode ו-offset. מספרי fd: 0 = stdin, 1 = stdout, 2 = stderr. <code>open</code> מחזיר את האינדקס הפנוי הנמוך ביותר בטבלה.</p>
+<pre><code>int fd1 = open("file.txt");  // 3, offset 0
+read(fd1, buf, 12);          // offset של fd1 ← 12
+int fd2 = open("file.txt");  // 4, file object חדש עם offset 0
+int fd3 = dup(fd2);          // 5, אותו file object כמו fd2
+close(fd2);                  // התא מתפנה, האובייקט נשאר (fd3 עדיין מצביע עליו)</code></pre>
+<div class="trap"><b>מלכודת:</b> שני <code>open</code> על אותו קובץ יוצרים שני file objects, ולכל אחד offset משלו. לעומת זאת <code>dup</code> ו-<code>fork</code> משכפלים רק את המצביע, ולכן ה-offset <b>משותף</b>. file object נמחק רק כשאף fd לא מצביע עליו.</div>
+
+<h3>Hard link מול symbolic link</h3>
+<div class="grid2">
+<div class="card"><h4>Hard link: <code>ln file1 link</code></h4>
+<p>עוד רשומת <code>שם → אותו inode</code>, באותה תיקייה או בתיקייה אחרת. ה-links count ב-inode עולה ב-1.</p>
+<p><code>unlink(path)</code> מוחק רק את השם ומוריד את המונה. הקובץ עצמו נמחק רק כשהמונה מגיע ל-0. בלינוקס אין קריאת מערכת "מחק קובץ".</p>
+<p>אפשר רק <b>בתוך אותה מערכת קבצים</b> (inode 7 בדיסק אחד הוא לא inode 7 בדיסק אחר), ו<b>אי אפשר ליצור hard link לתיקייה</b>.</p></div>
+<div class="card"><h4>Symbolic link: <code>ln -s file2 soft</code></h4>
+<p>קובץ מסוג link (ב-<code>ls -l</code> הוא מסומן ב-<code>l</code>). התוכן שלו הוא <b>נתיב</b>, ומערכת ההפעלה פותחת את הנתיב הזה.</p>
+<p>עובד לפי <b>שם</b> ולא לפי inode. אם מוחקים את היעד מקבלים "file not found". אם יוצרים קובץ חדש באותו שם, הלינק מצביע עכשיו לקובץ החדש.</p>
+<p>עובד בין מערכות קבצים שונות ועל תיקיות. שימושי גם לקובץ שנמחק ונוצר מחדש כל הזמן.</p></div>
+</div>
+<details class="q"><summary>ב-dir1 יש file1→4200, file3→4200 ו-file4 (soft link ל-/dir1/file3.txt). ב-dir2 יש file6→4200. מוחקים את file3 ואחר כך יוצרים file3 חדש (inode 100). מה פותחים עכשיו דרך file1, file6 ו-file4?</summary><div class="ans">ל-inode 4200 היו 3 hard links. אחרי המחיקה נשארו 2, ולכן הקובץ קיים. file1 ו-file6 עדיין פותחים את 4200. בין המחיקה ליצירה, file4 החזיר "file not found". אחרי שנוצר file3 החדש, file4 פותח את <b>inode 100</b>, כי הוא עובד לפי שם.</div></details>
+
+<h3>mount, fsync ו-rename</h3>
+<ul>
+<li><b>mount</b>: יש היררכיה אחת שמתחילה ב-<code>/</code>, וכל תיקייה בה יכולה להיות שורש של מערכת קבצים אחרת (למשל <code>/dev/sdb1 on /backups</code>).</li>
+<li><b>write buffering</b>: כתיבות נאספות בזיכרון ונכתבות לדיסק מאוחר יותר. <code>fsync(fd)</code> חוזרת רק אחרי שכל השינויים בקובץ נכתבו לדיסק. גם זה לא מובטח ב-100%, כי לדיסק עצמו יש buffer שאין לנו שליטה עליו.</li>
+<li><b>rename(old, new)</b>: בתוך אותה מערכת קבצים זו רק העברה של רשומה בין תיקיות, והפעולה <b>אטומית</b>. בין מערכות קבצים שונות צריך להעתיק את הנתונים ולמחוק את המקור.</li>
+</ul>
+<div class="key"><b>עדכון אטומי של קובץ:</b> (1) כותבים את התוכן החדש לקובץ זמני. (2) קוראים ל-<code>fsync</code>. (3) עושים <code>rename(tmp, file.txt)</code>, כמו <code>mv</code>. אם המחשב קורס באמצע, נשאר או הקובץ הישן או החדש, אף פעם לא מצב ביניים.</div>
+
+<h3>vsfs: מבנה הדיסק</h3>
+<p>בדוגמה: 64 בלוקים של 4KB, כלומר 256KB. inode בגודל 256B, ולכן בכל בלוק נכנסים 4096/256 = 16 inodes. כל פעולה על הדיסק היא בגודל בלוק.</p>
+<div class="gantt" style="font-size:12px"><div class="gD" style="width:6%">S</div><div class="gB" style="width:6%">i</div><div class="gB" style="width:6%">d</div><div class="gA" style="width:16%">I (3–7)</div><div class="gC" style="width:66%">D: data blocks 8–63</div></div>
+<ul>
+<li><b>S – superblock</b> (בלוק 0): סוג מערכת הקבצים, כמה inodes ובלוקים יש, איפה ה-bitmaps. לפעמים יש לפניו בלוק boot.</li>
+<li><b>i – inode bitmap</b> ו-<b>d – data bitmap</b>: ביט לכל inode או בלוק, 1 = תפוס. עדיפים על free list, כי קל למצוא בהם רצף של בלוקים פנויים.</li>
+<li><b>I – inode table</b>: 5 בלוקים × 16 = 80 inodes. <b>D</b>: 56 בלוקי נתונים.</li>
+</ul>
+
+<h3>שיטות הקצאה</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>שיטה</th><th>פרגמנטציה חיצונית</th><th>גדילת קובץ</th><th>גישה סדרתית</th><th>גישה אקראית</th><th>Metadata</th></tr></thead>
+<tbody>
+<tr><td><b>רציפה</b> (בלוק התחלה + גודל)</td><td>גרועה</td><td>קשה: צריך להעתיק את כל הקובץ</td><td>מעולה</td><td>מעולה (חישוב)</td><td>מינימלי</td></tr>
+<tr><td><b>רשימה מקושרת</b> (4B בסוף כל בלוק)</td><td>אין</td><td>קלה</td><td>תלויה בפיזור</td><td>גרועה: הולכים מההתחלה</td><td>מצביע בכל בלוק</td></tr>
+<tr><td><b>FAT</b> (טבלת next מרוכזת בזיכרון)</td><td>אין</td><td>קלה</td><td>תלויה בפיזור</td><td>טובה (עוברים על הטבלה בזיכרון)</td><td>לא עושה scale: הטבלה גדלה עם הדיסק</td></tr>
+<tr><td><b>Extents</b> (התחלה, אורך) × 2–6</td><td>טובה</td><td>טובה, עד שנגמרים ה-extents</td><td>מעולה</td><td>מעולה</td><td>קטן</td></tr>
+<tr><td><b>Indexed</b> (מצביע לכל בלוק)</td><td>אין</td><td>קלה, עד שנגמרים המצביעים</td><td>תלויה בפיזור</td><td>מעולה</td><td>מצביע לכל בלוק</td></tr>
+</tbody></table></div>
+<p>הקצאה רציפה מתאימה ל-DVD: כל הקבצים ידועים מראש ואף קובץ לא גדל. פרגמנטציה <b>פנימית</b> דומה בכל השיטות.</p>
+
+<h3>מצביעים עקיפים וגודל קובץ מקסימלי</h3>
+<p>רוב הקבצים קטנים, ולכן ה-inode מחזיק כמה מצביעים <b>ישירים</b> ובסוף מצביעים <b>עקיפים</b>: single indirect (בלוק שכולו מצביעים), double indirect ו-triple indirect. זה מבנה היברידי, כמו ב-ext2/ext3.</p>
+<div class="key"><b>נוסחה:</b> מצביעים בבלוק = גודל בלוק / גודל מצביע = 4KB/4B = <b>1024</b>.<br>
+גודל מקסימלי = (ישירים × B) + (1024 × B) + (1024² × B) + (1024³ × B) + …</div>
+<details class="q"><summary>בלוק 4KB, מצביע 4B, ב-inode יש 12 מצביעים ישירים, single indirect אחד ו-double indirect אחד. מה גודל הקובץ המקסימלי?</summary><div class="ans">ישירים: 12 × 4KB = 48KB. single: 1024 × 4KB = 4MB. double: 1024 × 1024 × 4KB = 4GB. סך הכול <b>48KB + 4MB + 4GB ≈ 4GB</b>.</div></details>
+<details class="q"><summary>ב-inode יש 3 מצביעים ישירים ומצביע עקיף אחד (בלוק 4KB). מה הגודל המקסימלי? ואם כל 4 המצביעים עקיפים?</summary><div class="ans">היברידי: 3 × 4KB + 4MB = <b>4MB + 12KB</b>. אם כל הארבעה עקיפים מקבלים 4 × 4MB = 16MB, אבל אז כל קובץ קטן מבזבז בלוק שלם רק בשביל מצביעים, וכל קריאה דורשת 3 גישות לדיסק (inode, בלוק מצביעים, נתונים).</div></details>
+<p><b>ext4</b> משתמש ב-extents. בבלוק עקיף נכנסים 1024 מצביעים, אבל רק <b>512 extents</b>, כי כל extent הוא שני מספרים. בלוקים עקיפים מוקצים רק כשצריך אותם.</p>
+
+<h3>כמה גישות לדיסק? (בלי cache)</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>פעולה</th><th>גישות</th><th>פירוט</th></tr></thead>
+<tbody>
+<tr><td>open("/foo/bar")</td><td><b>5</b> קריאות</td><td>inode של / (2) ← data של / ← inode של foo ← data של foo ← inode של bar</td></tr>
+<tr><td>read (בלוק אחד)</td><td><b>3</b></td><td>קריאת inode, קריאת data, <b>כתיבת inode</b> (עדכון access time)</td></tr>
+<tr><td>write (בלוק חדש)</td><td><b>5</b></td><td>קריאה וכתיבה של data bitmap, קריאה וכתיבה של inode, כתיבת הבלוק</td></tr>
+<tr><td>create("/foo/bar")</td><td><b>8 לפחות</b></td><td>קריאה וכתיבה של inode bitmap (2), כתיבת inode של bar (1), inode של / (1), data של / (1), inode של foo (1), קריאה וכתיבה של data של foo (2). אם התיקייה צריכה לגדול, יש עוד גישות.</td></tr>
+</tbody></table></div>
+<div class="trap"><b>מלכודת:</b> גם <b>קריאה</b> כוללת כתיבה של ה-inode (access time). פתיחה לבדה, בלי לקרוא אף בית, עולה 5 גישות. בגלל זה יש caching של inodes ובלוקים ו-write buffering: קובץ שנוצר ונמחק מהר אולי לא יגיע לדיסק בכלל.</div>
+
+<div class="practice">
+<div class="mcq" data-a="2"><p>fd2 = open("a"); fd3 = dup(fd2); read(fd3, buf, 10); read(fd2, buf, 10). מאיזה offset מתחילה הקריאה השנייה?</p>
+<button>0</button><button>זה תלוי בתזמון</button><button>10</button>
+<div class="why">dup מצביע לאותו file object, ולכן ה-offset משותף.</div></div>
+<div class="mcq" data-a="0"><p>למה אי אפשר ליצור hard link מהדיסק הקשיח לקובץ בדיסק-און-קי?</p>
+<button>מספרי inode ייחודיים רק בתוך מערכת קבצים אחת</button><button>כי זה קובץ לקריאה בלבד</button><button>כי hard link עובד לפי נתיב</button>
+<div class="why">hard link הוא רשומה שמצביעה למספר inode, ולמספר יש משמעות רק בתוך אותה מערכת קבצים.</div></div>
+</div>
+<a class="pn next" href="#crash">פרק הבא: 18. קריסות ו-LFS <span>←</span></a></section>
+<section class="ch view" id="crash"><a class="pn prev" href="#fs"><span>→</span> פרק קודם: 17. מערכת קבצים</a><div class="chhead"><span class="chnum">פרק 18</span><h2>Crash consistency, journaling ו-LFS</h2></div>
+<p class="src">עמ' 173–184</p>
+
+<h3>הבעיה: עדכון אחד הוא כמה כתיבות</h3>
+<p>דוגמה: append של בלוק 4KB לקובץ שה-inode שלו I[v1] מצביע ל-Da. צריך 3 כתיבות: <b>data bitmap</b>, <b>inode</b> (I[v2] מצביע ל-Da ול-Db) ו-<b>Db</b> עצמו. הדיסק כותב בלוק אחד בכל פעם, וקריסה יכולה לקרות בין כל שתי כתיבות.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>מה הספיק להיכתב</th><th>תוצאה</th><th>עקבי?</th></tr></thead>
+<tbody>
+<tr><td>רק Db</td><td>אף אחד לא מצביע על הנתונים. הנתונים אבדו, אבל זה כאילו הפעולה לא קרתה</td><td>✅ כן</td></tr>
+<tr><td>רק inode</td><td>מצביע לזבל, וה-bitmap אומר שהבלוק פנוי, ולכן יוקצה גם לקובץ אחר. <b>הכי חמור</b></td><td>❌</td></tr>
+<tr><td>רק bitmap</td><td>בלוק תפוס שאף אחד לא מצביע עליו (דליפה)</td><td>❌</td></tr>
+<tr><td>bitmap + inode</td><td>ה-metadata נראה תקין, אבל בקובץ יש זבל</td><td>❌ (התוכן שגוי)</td></tr>
+<tr><td>inode + Db</td><td>ה-bitmap אומר שהבלוק פנוי, ולכן הוא יוקצה פעמיים</td><td>❌</td></tr>
+<tr><td>Db + bitmap</td><td>דליפה</td><td>❌</td></tr>
+</tbody></table></div>
+<div class="trap"><b>מלכודת:</b> אם הקריסה קרתה אחרי <b>שתי</b> כתיבות, אין שום סדר כתיבה שמשאיר את המערכת עקבית. לכן צריך מנגנון אטומי. את ה-data כדאי לכתוב ראשון, וצריך לוודא שהוא באמת נכתב, כי הדיסק עשוי לשנות את סדר הכתיבות.</div>
+
+<h3>פתרון 1: fsck</h3>
+<p>נותנים לבעיה לקרות ומתקנים אחרי ה-reboot: סורקים את כל ה-metadata. בודקים שכל בלוק שמסומן תפוס ב-bitmap באמת מוצבע מ-inode (ואם לא, משחררים אותו), בודקים את links count מול כל התיקיות, ומחפשים כפילויות (שני inodes שמצביעים לאותו בלוק).</p>
+<p><b>חסרונות:</b> צריך להכיר לעומק כל מערכת קבצים, והוא <b>איטי נורא</b>: בגלל ביט אחד סורקים את כל הדיסק, וזה יכול לקחת שעות. בנוסף, יש בעיות שהוא לא רואה בכלל, למשל inode ו-bitmap תקינים שמצביעים ל-data שלא נכתב.</p>
+
+<h3>פתרון 2: Journaling (write-ahead logging)</h3>
+<p>לפני שנוגעים במערכת הקבצים, כותבים <b>תיאור</b> של הפעולה לאזור ייעודי בדיסק, ה-journal. כל רשומה כזו היא טרנזקציה: <code>TxB | metadata | data | TxE</code>. אחרי קריסה עוברים על ה-journal ומבצעים מחדש כל טרנזקציה <b>שלמה</b> (redo logging). טרנזקציה בלי TxE פשוט מתעלמים ממנה.</p>
+<div class="trap"><b>מלכודת:</b> אסור לכתוב את כל הטרנזקציה בבת אחת. הדיסק יכול לכתוב את TxE לפני שאר החלקים, ואז טרנזקציה חלקית תיראה שלמה. לכן כותבים את כל החלקים חוץ מ-TxE, מחכים (fsync), ורק אז כותבים את TxE.</div>
+<p><b>Journal מעגלי:</b> ה-journal superblock שומר מצביע לטרנזקציה הראשונה שעדיין לא בוצעה, ובזמן שחזור מתחילים ממנה. לא חייבים לעדכן את המצביע הזה מיד: אם ביצענו טרנזקציה פעמיים, לא קרה שום נזק.</p>
+
+<h4>Metadata (ordered) journaling: הפרוטוקול הסופי</h4>
+<p>ב-data journaling מלא כל ה-data נכתב פעמיים, וזה יקר. מכיוון שכתיבת data <b>לפני</b> שאר הכתיבות היא תמיד בטוחה, כותבים ל-journal רק את ה-metadata:</p>
+<ol class="steps">
+<li><b>Data write</b>: כותבים את ה-data למקום הסופי שלו. 1 ו-2 יכולים לרוץ במקביל, ומחכים ששניהם יסתיימו.</li>
+<li><b>Journal write</b>: כותבים TxB ו-metadata ל-journal.</li>
+<li><b>Journal commit</b>: כותבים את TxE ומחכים. מעכשיו הטרנזקציה committed, ואפשר להחזיר "הצלחה" למשתמש.</li>
+<li><b>Checkpoint</b>: כותבים את ה-metadata למקומות הסופיים שלו.</li>
+<li><b>Free</b>: מאוחר יותר, משחררים את הטרנזקציה ב-journal superblock.</li>
+</ol>
+
+<h3>LFS: מערכת קבצים שכולה log</h3>
+<p>יש מספיק cache, ולכן קריאות זולות, ומה שקובע את הביצועים הוא <b>כתיבות</b>. במערכת רגילה גם כתיבה סדרתית של קובץ הופכת לאקראית, כי צריך לקפוץ ל-inode ול-bitmap. LFS אוסף כל עדכון (data, inode וחלק מה-imap) לתוך <b>segment</b> בזיכרון, וכשה-segment מתמלא כותב אותו לסוף ה-log ב<b>כתיבה סדרתית אחת</b>. אף פעם לא דורסים נתונים במקום, ואין bitmaps.</p>
+<ul>
+<li><b>Double buffering</b>: יש שני segments. אחד מתמלא בזמן שהשני נכתב לדיסק, וכך אף פעם לא מחכים.</li>
+<li><b>imap</b>: מספר inode → המיקום של הגרסה העדכנית שלו. המבנה מחולק לחלקים, ובסוף כל segment נכתבים רק החלקים שהשתנו.</li>
+<li><b>CR (checkpoint region)</b>: נמצא במקום <b>קבוע</b> ומצביע לכל חלקי ה-imap. מעדכנים אותו רק לעתים רחוקות (למשל כל 30 שניות), כי כתיבה למקום קבוע פוגעת בביצועים.</li>
+<li>יתרון של ה-imap: כשתיקייה משתנה, לא צריך לעדכן את כל ההיררכיה מעליה, כי תיקיית האב מצביעה על <b>מספר</b> inode ולא על מיקום.</li>
+</ul>
+<details class="q"><summary>גודל segment: קצב שיא של 100MB/s ו-positioning (seek + rotation) של 10ms. כמה גדול צריך להיות ה-segment כדי לקבל קצב אפקטיבי של 90MB/s?</summary><div class="ans">
+<p>T = 0.01 + X/100 שניות. R = X / T = 90, ולכן X = 90·(0.01 + X/100) = 0.9 + 0.9X. מכאן 0.1X = 0.9, כלומר <b>X = 9MB</b>.</p>
+<p>הנוסחה הכללית: R<sub>eff</sub> = F·R<sub>peak</sub>, ומכאן X = F/(1−F) · R<sub>peak</sub> · T<sub>pos</sub> = 9 · 100 · 0.01 = 9MB.</p></div></details>
+<details class="q"><summary>מה הצעדים לקרוא את ‎/dir/foo ב-LFS כשה-cache ריק? (ה-inode של foo הוא k, ומספר ה-inode של dir ידוע)</summary><div class="ans">
+<ol><li>קוראים את ה-CR, שמראה איפה ה-imap.</li><li>קוראים את ה-imap ומוצאים בו את ה-inode של dir (A3).</li><li>קוראים את ה-inode של dir (A3), שמצביע ל-data של dir (A2).</li><li>קוראים את ה-data של dir (A2) ומוצאים בו את foo → k.</li><li>מחפשים את k ב-imap (A1).</li><li>קוראים את ה-inode של foo (A1), שמצביע ל-data (A0).</li><li>קוראים את ה-data (A0).</li></ol>
+<p>בפועל צעדים 1, 2 ו-5 מגיעים מה-cache, וכנראה גם 3 ו-6. מה שבטוח נקרא מהדיסק הוא ה-data.</p></div></details>
+
+<h4>Garbage collection ב-LFS</h4>
+<p>כל עדכון משאיר מאחוריו גרסאות ישנות, כלומר זבל. ה-<b>cleaner</b> רץ ברקע: קורא segments ישנים, אוסף את הבלוקים שעדיין חיים, כותב אותם ל-segment חדש ומשחרר segments <b>שלמים</b>. הוא לא משחרר בלוקים בודדים.</p>
+<p>כדי לדעת אם בלוק עדיין חי משתמשים ב-<b>segment summary</b>. לכל בלוק רשום של איזה inode הוא, ובודקים ב-imap אם ה-inode העדכני עדיין מצביע לכתובת הזו. דרך מהירה יותר היא מספר גרסה.</p>
+<div class="key"><b>Hot ו-cold:</b> segment קר (כמעט לא משתנה) כדאי לנקות ולאחד מוקדם. בsegment חם עדיף <b>לחכות</b>, כי עוד ועוד בלוקים בו יהפכו לזבל, וכך ייחסכו העתקות.</div>
+
+<div class="practice">
+<div class="mcq" data-a="1"><p>ב-ordered journaling, מאיזה רגע מותר לדווח למשתמש שהכתיבה הצליחה?</p>
+<button>אחרי ה-checkpoint</button><button>אחרי שה-TxE נכתב (commit)</button><button>אחרי Free</button>
+<div class="why">אחרי commit אפשר לשחזר את הפעולה מה-journal גם אם המחשב יקרוס.</div></div>
+<div class="mcq" data-a="0"><p>איזו כתיבה בודדת היא היחידה שמשאירה את מערכת הקבצים עקבית אם הקריסה קרתה מיד אחריה?</p>
+<button>בלוק ה-data</button><button>ה-inode</button><button>ה-data bitmap</button>
+<div class="why">אף אחד לא מצביע על הבלוק החדש, ולכן זה כאילו הפעולה לא התחילה.</div></div>
+</div>
+<a class="pn next" href="#ssd">פרק הבא: 19. SSD <span>←</span></a></section>
+<section class="ch view" id="ssd"><a class="pn prev" href="#crash"><span>→</span> פרק קודם: 18. קריסות ו-LFS</a><div class="chhead"><span class="chnum">פרק 19</span><h2>SSD וזיכרון Flash</h2></div>
+<p class="src">עמ' 185–191</p>
+<p>ב-SSD אין חלקים נעים, ולכן הפער בין גישה אקראית לסדרתית קטן בהרבה. מבנה זיכרון ה-NAND flash: <b>bank</b>, בתוכו <b>blocks</b> (128KB–4MB), ובתוכם <b>pages</b> (2–4KB). שימו לב שהמילה "block" כאן לא אומרת את מה שהיא אומרת במערכת קבצים.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>פעולה</th><th>יחידה</th><th>זמן</th><th>תנאי</th></tr></thead>
+<tbody><tr><td>read</td><td>page</td><td>עשרות µs</td><td>רק מדף valid</td></tr>
+<tr><td>program (כתיבה)</td><td>page</td><td>מאות µs</td><td>רק לדף <b>erased</b></td></tr>
+<tr><td>erase</td><td><b>block שלם</b> (הכול הופך ל-1)</td><td>אלפי µs (מילישניות)</td><td>מוחק את כל הדפים בבלוק</td></tr></tbody></table></div>
+<pre><code>iiii → Erase() → EEEE → Program(0) → VEEE → Program(0) → error!
+     → Program(1) → VVEE → Erase() → EEEE</code></pre>
+<div class="trap"><b>מלכודת:</b> כדי לכתוב שוב לדף צריך למחוק את <b>כל הבלוק</b>. שאר הדפים בבלוק אובדים, אלא אם קוראים ושומרים אותם קודם.</div>
+<div class="grid2">
+<div class="card"><h4>סוגי תאים</h4>
+<div class="scroll"><table><thead><tr><th></th><th>Read</th><th>Write</th><th>Erase</th></tr></thead><tbody>
+<tr><td>SLC</td><td>25µs</td><td>200–300µs</td><td>1.5–2ms</td></tr><tr><td>MLC</td><td>50µs</td><td>600–900µs</td><td>~3ms</td></tr><tr><td>TLC</td><td>~75µs</td><td>~900–1350µs</td><td>~4.5ms</td></tr></tbody></table></div>
+<p>SLC מהיר ועמיד יותר, אבל יקר.</p></div>
+<div class="card"><h4>שתי בעיות של התאים</h4>
+<p><b>Wear out:</b> לכל תא יש מספר סופי של מחזורי erase+program: בערך 100,000 ב-SLC ובערך 10,000 ב-MLC. המספר הזה הוא <b>לכל תא</b>, לא לכל הכונן.</p>
+<p><b>Read/program disturbs:</b> הרבה קריאות או כתיבות לדף אחד משבשות ביטים בדפים <b>הסמוכים</b> לו.</p></div>
+</div>
+
+<h3>FTL: Flash Translation Layer</h3>
+<p>כלפי חוץ הכונן נראה כמו מערך של דפים לוגיים עם read ו-write. הבקר, עם ה-RAM שלו, מתרגם את זה ל-read, program ו-erase, ומנצל את כל שבבי ה-flash במקביל. המטרות הן להקטין את ה-<b>write amplification</b> (היחס בין מה שנכתב בפועל לבין מה שהמשתמש ביקש) ולפזר את השחיקה.</p>
+<div class="grid2">
+<div class="card"><h4>Direct mapping: לוגי i = פיזי i</h4><p>כדי לכתוב דף אחד צריך לקרוא את 3 הדפים האחרים בבלוק, למחוק את הבלוק ולכתוב 4 דפים. ה-write amplification גדול מאוד, ודפים "חמים" נשחקים מהר. גרוע.</p></div>
+<div class="card"><h4>Log-structured FTL</h4><p>כל כתיבה הולכת לדף ה-erased הבא ב-log, ומעדכנים מיפוי לוגי → פיזי. הכתיבות מתפזרות על כל הכונן, מחיקות נדירות, והשחיקה מתאזנת מעצמה. החסרונות: נוצר זבל, וטבלת המיפוי גדולה.</p></div>
+</div>
+<pre><code>Write(100)=a1  Write(101)=a2  Write(2000)=b1  Write(2001)=b2
+Block0: a1 a2 b1 b2   map: 100→0 101→1 2000→2 2001→3
+Write(100)=c1  Write(101)=c2   → Block1: c1 c2 E E   map: 100→4 101→5
+GC: a1,a2 הם זבל → מעתיקים את b1,b2 לסוף ה-log (2000→6, 2001→7) → Erase(Block0)</code></pre>
+<p>Garbage collection כאן יקר, גם בזמן וגם בשחיקה, ולכן מריצים אותו לעתים רחוקות. בלוק שכולו זבל הוא המקרה הזול ביותר: רק erase, בלי להעתיק כלום. המיפוי נשמר ב-RAM של הבקר, וגם ב-flash (OOB בכל דף, ובאזור שדומה ל-checkpoint region).</p>
+
+<h3>גודל טבלת המיפוי</h3>
+<p>מיפוי לכל דף בכונן של 1TB עם דפים של 4KB: 2<sup>40</sup>/2<sup>12</sup> = 2<sup>28</sup> רשומות, כלומר מאות מיליוני רשומות (בסיכום כתוב "1G"). זה יותר מדי בשביל ה-RAM של הבקר.</p>
+<ul>
+<li><b>מיפוי לפי בלוק</b>: מחלקים את הכתובות הלוגיות ל-<b>chunks</b> בגודל של בלוק, וממפים chunk → בלוק פיזי. עם כ-1000 דפים בבלוק, הטבלה קטנה פי 1000. למשל עם 4 דפים בבלוק, כתובת 2002 שייכת ל-chunk 500 (2000/4) בהיסט 2: אם 500→4, הדף הפיזי הוא 6. <b>החיסרון:</b> כדי לעדכן דף אחד צריך להעתיק את כל הבלוק.</li>
+<li><b>Hybrid</b>: מספר קטן של <b>log blocks</b> עם מיפוי לכל דף (log table), ושאר הבלוקים הם <b>data blocks</b> עם מיפוי לכל chunk (data table). בקריאה מחפשים קודם ב-log table. מדי פעם עושים <b>merge</b>: כשנאספו כל הדפים של chunk מסוים ב-log, כותבים אותם לבלוק data חדש.</li>
+</ul>
+<div class="key"><b>Wear leveling:</b> ה-log מפזר את הכתיבות, אבל נתונים שאף פעם לא משתנים "תוקעים" בלוקים שלא נשחקים, ואז שאר הכונן נשחק מהר יותר. לכן הבקר מעביר מדי פעם נתונים ישנים למקום אחר, וכך גם הבלוקים שלהם נכנסים לסבב.</div>
+
+<h3>SSD מול HDD (MB/s)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>כונן</th><th>Rand read</th><th>Rand write</th><th>Seq read</th><th>Seq write</th></tr></thead><tbody>
+<tr><td>Samsung 840 Pro SSD</td><td>103</td><td>287</td><td>421</td><td>384</td></tr>
+<tr><td>Seagate 600 SSD</td><td>84</td><td>252</td><td>424</td><td>374</td></tr>
+<tr><td>Intel 335 SSD</td><td>39</td><td>222</td><td>344</td><td>354</td></tr>
+<tr><td>Seagate Savvio 15K.3 HDD</td><td>2</td><td>2</td><td>223</td><td>223</td></tr></tbody></table></div>
+<div class="trap"><b>למבחן:</b> ב-HDD הפער בין אקראי לסדרתי הוא בערך פי 100, וב-SSD בערך פי 4 עד 10. ב-SSD <b>כתיבה אקראית מהירה מקריאה אקראית</b>, כי ה-log הופך כתיבות אקראיות לסדרתיות.</div>
+
+<div class="practice">
+<div class="mcq" data-a="2"><p>למה כתיבה של דף בודד ב-direct mapping יקרה כל כך?</p>
+<button>כי program איטי מ-read</button><button>כי הבקר צריך לעדכן את טבלת המיפוי</button><button>כי צריך למחוק את כל הבלוק ולכתוב מחדש את כל הדפים שבו</button>
+<div class="why">אפשר לכתוב רק לדף erased, ו-erase עובד רק על בלוק שלם. זה write amplification.</div></div>
+</div>
+<a class="pn next" href="#cheat">פרק הבא: 20. דף נוסחאות <span>←</span></a></section>
+<section class="ch view" id="cheat"><a class="pn prev" href="#ssd"><span>→</span> פרק קודם: 19. SSD</a><div class="chhead"><span class="chnum">פרק 20</span><h2>דף נוסחאות וסיכום אחרון לפני המבחן</h2></div>
+<p class="src">כל הנוסחאות ומלכודות המבחן מכל הפרקים, מרוכזות בעמוד אחד</p>
+<div class="grid2">
+<div class="card"><h4>תזמון</h4><p>T<sub>turnaround</sub> = T<sub>completion</sub> − T<sub>arrival</sub>.<br>T<sub>response</sub> = T<sub>first run</sub> − T<sub>arrival</sub>.<br>SJF ו-SRTF אופטימליים ל-turnaround, ו-RR טוב ל-response.<br>stride = L/tickets: בכל החלטה רץ הג'וב עם ה-pass הקטן ביותר, ואז pass += stride.<br>MLFQ: 5 חוקים. Boost פותר הרעבה, וספירה מצטברת של זמן פותרת gaming.</p></div>
+<div class="card"><h4>זיכרון וירטואלי</h4><p>offset = log₂(page). VPN = VA − offset. PFN = PA − offset.<br>גודל טבלה לינארית = 2<sup>VPN</sup> × PTE.<br>רשומות בדף = page/PTE, ולכן ביטים לכל רמה = log₂ של המספר הזה.<br>מספר רמות = ⌈VPN / ביטים לרמה⌉.<br>גישות לזיכרון ב-TLB miss = מספר הרמות + 1.</p></div>
+<div class="card"><h4>החלפת דפים</h4><p>OPT ≥ LRU ≈ Clock ≥ FIFO ≈ Random (ב-workload עם לוקאליות).<br>באנומליה של Belady נפגע רק FIFO.<br>בלולאה על N+1 דפים עם N מסגרות, ל-LRU ול-FIFO יש 0% hits.<br>hit rate בלי cold start: מוציאים מהחישוב את ה-misses הראשונים, אחד לכל דף.</p></div>
+<div class="card"><h4>מקביליות</h4><p>מנעול טוב: mutual exclusion, progress (deadlock-free), ו-fairness (starvation-free).<br>Amdahl: speedup = 1/((1−P) + P/N).<br>סמפור: ערך התחלתי 1 נותן lock, 0 נותן CV, ו-N נותן throttling.<br>ב-CV: תמיד <code>while</code>, ו-signal רק תחת המנעול.<br>Deadlock דורש את כל 4 התנאים, ומספיק לשבור אחד מהם.</p></div>
+<div class="card"><h4>דיסק</h4><p>T<sub>I/O</sub> = T<sub>seek</sub> + T<sub>rotation</sub> + T<sub>transfer</sub>.<br>זמן סיבוב ממוצע = חצי סיבוב = (60/RPM)/2.<br>R<sub>I/O</sub> = size / T<sub>I/O</sub>.<br>תזמון דיסק: SSTF, SCAN, C-SCAN, SPTF.</p></div>
+<div class="card"><h4>RAID (N דיסקים, S = קצב סדרתי, R = קצב אקראי)</h4><p>RAID-0: קיבולת N, אין שרידות.<br>RAID-1: קיבולת N/2, שורד כשל של דיסק אחד בוודאות.<br>RAID-4: קיבולת N−1, כתיבה אקראית R/2 בסך הכול, כי דיסק הזוגיות הוא צוואר בקבוק.<br>RAID-5: קיבולת N−1, כתיבה אקראית N·R/4.<br>small write = 4 פעולות I/O (2 קריאות ו-2 כתיבות).</p></div>
+<div class="card"><h4>מערכת קבצים</h4><p>גודל קובץ מקסימלי = (ישירים + P + P² + …) × block, כאשר P = block/pointer.<br>open("/a/b"): קוראים את ה-inode של root, את ה-data שלו, את ה-inode של a, את ה-data שלו, ואת ה-inode של b.<br>hard link מוסיף שם נוסף לאותו inode, ו-soft link הוא קובץ שמכיל path.</p></div>
+<div class="card"><h4>Crash consistency ו-SSD</h4><p>Ordered journaling: data, אחר כך TxB ו-metadata ל-journal, אחר כך TxE (שמבצע את ה-commit), אחר כך checkpoint, ולבסוף free.<br>LFS: imap ו-CR, ו-GC לפי segments.<br>SSD: page, block, erase. FTL log-structured, GC, wear leveling.</p></div>
+</div>
+
+<h3>המלכודות הנפוצות במבחן</h3>
+<ul>
+<li>פסיקת שעון <b>לא</b> מבטיחה context switch.</li>
+<li>fork מחזירה 0 אצל ה-child. <code>wait(NULL)</code> מחכה ל-child <b>כלשהו</b>. exec שהצליחה לא חוזרת.</li>
+<li>אי אפשר לתפוס SIGKILL ו-SIGSTOP. סיגנלים הם <b>לא</b> פסיקות.</li>
+<li>ב-paging אין פרגמנטציה חיצונית, יש רק פנימית.</li>
+<li>Clock מפנה דף "ישן", לא בהכרח את הישן ביותר.</li>
+<li>return מ-main הורג את כל החוטים, ו-pthread_exit ב-main לא הורג אותם.</li>
+<li>ל-deadlock freedom אין הרכבה: שני מנעולים בטוחים יכולים ביחד לייצר deadlock. trylock יכול לגרום ל-livelock.</li>
+<li>Lock-free: אין deadlock, אבל חוט בודד יכול להיות מורעב.</li>
+</ul>
+<a class="pn next" href="#home">סיימת את כל הפרקים. חזרה לפתיחה <span>←</span></a></section>
+</main>
+</div>
+<footer>נבנה מתוך שני קובצי הסיכום של הקורס · מספרי העמודים מפנים לקובץ "מערכות הפעלה - הכל.pdf"</footer>
+<noscript><style>.view{display:block}</style></noscript>
+<script>
+{
+  // ציון שאלות הבחירה
+  const qs = [...document.querySelectorAll('.mcq')];
+  const sc = document.getElementById('score');
+  let right = 0, done = 0;
+  const show = () => sc.textContent = `תרגול: ${right} נכונות מתוך ${done} · ${qs.length} שאלות`;
+  for (const q of qs) {
+    const a = +q.dataset.a;
+    const bs = [...q.querySelectorAll('button')];
+    bs.forEach((b, i) => b.addEventListener('click', () => {
+      if (q.classList.contains('done')) return;
+      q.classList.add('done'); done++;
+      if (i === a) right++; else b.classList.add('wrong');
+      bs[a].classList.add('right');
+      show();
+    }));
+  }
+  show();
+
+  // מצב תצוגה וערכת צבעים
+  for (const key of ['mode', 'palette']) {
+    const btns = [...document.querySelectorAll(`[data-${key}-set]`)];
+    const root = document.documentElement;
+    const mark = () => btns.forEach(b => b.setAttribute('aria-pressed', b.getAttribute(`data-${key}-set`) === (root.dataset[key] || '')));
+    btns.forEach(b => b.addEventListener('click', () => {
+      const v = b.getAttribute(`data-${key}-set`);
+      if (v) root.dataset[key] = v; else delete root.dataset[key];
+      try { localStorage.setItem('os-' + key, v); } catch (e) {}
+      mark();
+    }));
+    mark();
+  }
+
+  // פרק אחד בכל פעם
+  const views = new Map([...document.querySelectorAll('.view')].map(v => [v.id, v]));
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const side = document.getElementById('side'), menu = document.getElementById('menu');
+  function go(id, push) {
+    if (!views.has(id)) id = 'home';
+    views.forEach(v => v.classList.toggle('cur', v.id === id));
+    links.forEach(l => {
+      const on = l.getAttribute('href') === '#' + id;
+      l.classList.toggle('on', on);
+      if (on) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+    });
+    const h = views.get(id).querySelector('h2, h1');
+    document.title = (id === 'home' ? '' : h.textContent + ' · ') + 'מערכות הפעלה ללמידה';
+    window.scrollTo(0, 0);
+    document.querySelector('main').scrollTop = 0;
+    side.classList.remove('open'); menu.setAttribute('aria-expanded', 'false');
+    if (push) { try { history.pushState(null, '', '#' + id); } catch (e) {} }
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    if (!views.has(id)) return;
+    e.preventDefault();
+    go(id, true);
+  });
+  window.addEventListener('popstate', () => go(location.hash.slice(1), false));
+  menu.addEventListener('click', () => {
+    const open = side.classList.toggle('open');
+    menu.setAttribute('aria-expanded', open);
+  });
+  go(location.hash.slice(1), false);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!-- id: cheat | nav: דף נוסחאות | title: דף נוסחאות וסיכום אחרון לפני המבחן -->
+<p class="src">כל הנוסחאות ומלכודות המבחן מכל הפרקים, מרוכזות בעמוד אחד</p>
+<div class="grid2">
+<div class="card"><h4>תזמון</h4><p>T<sub>turnaround</sub> = T<sub>completion</sub> − T<sub>arrival</sub>.<br>T<sub>response</sub> = T<sub>first run</sub> − T<sub>arrival</sub>.<br>SJF ו-SRTF אופטימליים ל-turnaround, ו-RR טוב ל-response.<br>stride = L/tickets: בכל החלטה רץ הג'וב עם ה-pass הקטן ביותר, ואז pass += stride.<br>MLFQ: 5 חוקים. Boost פותר הרעבה, וספירה מצטברת של זמן פותרת gaming.</p></div>
+<div class="card"><h4>זיכרון וירטואלי</h4><p>offset = log₂(page). VPN = VA − offset. PFN = PA − offset.<br>גודל טבלה לינארית = 2<sup>VPN</sup> × PTE.<br>רשומות בדף = page/PTE, ולכן ביטים לכל רמה = log₂ של המספר הזה.<br>מספר רמות = ⌈VPN / ביטים לרמה⌉.<br>גישות לזיכרון ב-TLB miss = מספר הרמות + 1.</p></div>
+<div class="card"><h4>החלפת דפים</h4><p>OPT ≥ LRU ≈ Clock ≥ FIFO ≈ Random (ב-workload עם לוקאליות).<br>באנומליה של Belady נפגע רק FIFO.<br>בלולאה על N+1 דפים עם N מסגרות, ל-LRU ול-FIFO יש 0% hits.<br>hit rate בלי cold start: מוציאים מהחישוב את ה-misses הראשונים, אחד לכל דף.</p></div>
+<div class="card"><h4>מקביליות</h4><p>מנעול טוב: mutual exclusion, progress (deadlock-free), ו-fairness (starvation-free).<br>Amdahl: speedup = 1/((1−P) + P/N).<br>סמפור: ערך התחלתי 1 נותן lock, 0 נותן CV, ו-N נותן throttling.<br>ב-CV: תמיד <code>while</code>, ו-signal רק תחת המנעול.<br>Deadlock דורש את כל 4 התנאים, ומספיק לשבור אחד מהם.</p></div>
+<div class="card"><h4>דיסק</h4><p>T<sub>I/O</sub> = T<sub>seek</sub> + T<sub>rotation</sub> + T<sub>transfer</sub>.<br>זמן סיבוב ממוצע = חצי סיבוב = (60/RPM)/2.<br>R<sub>I/O</sub> = size / T<sub>I/O</sub>.<br>תזמון דיסק: SSTF, SCAN, C-SCAN, SPTF.</p></div>
+<div class="card"><h4>RAID (N דיסקים, S = קצב סדרתי, R = קצב אקראי)</h4><p>RAID-0: קיבולת N, אין שרידות.<br>RAID-1: קיבולת N/2, שורד כשל של דיסק אחד בוודאות.<br>RAID-4: קיבולת N−1, כתיבה אקראית R/2 בסך הכול, כי דיסק הזוגיות הוא צוואר בקבוק.<br>RAID-5: קיבולת N−1, כתיבה אקראית N·R/4.<br>small write = 4 פעולות I/O (2 קריאות ו-2 כתיבות).</p></div>
+<div class="card"><h4>מערכת קבצים</h4><p>גודל קובץ מקסימלי = (ישירים + P + P² + …) × block, כאשר P = block/pointer.<br>open("/a/b"): קוראים את ה-inode של root, את ה-data שלו, את ה-inode של a, את ה-data שלו, ואת ה-inode של b.<br>hard link מוסיף שם נוסף לאותו inode, ו-soft link הוא קובץ שמכיל path.</p></div>
+<div class="card"><h4>Crash consistency ו-SSD</h4><p>Ordered journaling: data, אחר כך TxB ו-metadata ל-journal, אחר כך TxE (שמבצע את ה-commit), אחר כך checkpoint, ולבסוף free.<br>LFS: imap ו-CR, ו-GC לפי segments.<br>SSD: page, block, erase. FTL log-structured, GC, wear leveling.</p></div>
+</div>
+
+<h3>המלכודות הנפוצות במבחן</h3>
+<ul>
+<li>פסיקת שעון <b>לא</b> מבטיחה context switch.</li>
+<li>fork מחזירה 0 אצל ה-child. <code>wait(NULL)</code> מחכה ל-child <b>כלשהו</b>. exec שהצליחה לא חוזרת.</li>
+<li>אי אפשר לתפוס SIGKILL ו-SIGSTOP. סיגנלים הם <b>לא</b> פסיקות.</li>
+<li>ב-paging אין פרגמנטציה חיצונית, יש רק פנימית.</li>
+<li>Clock מפנה דף "ישן", לא בהכרח את הישן ביותר.</li>
+<li>return מ-main הורג את כל החוטים, ו-pthread_exit ב-main לא הורג אותם.</li>
+<li>ל-deadlock freedom אין הרכבה: שני מנעולים בטוחים יכולים ביחד לייצר deadlock. trylock יכול לגרום ל-livelock.</li>
+<li>Lock-free: אין deadlock, אבל חוט בודד יכול להיות מורעב.</li>
+</ul>

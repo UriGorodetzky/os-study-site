@@ -1,0 +1,109 @@
+<!-- id: sync-ex | nav: תרגול מקביליות | title: תרגול מבחן: מנעולים ואובייקטי סנכרון -->
+<p class="src">עמ' 130–138 (תרגול שיעור 10)</p>
+<div class="key"><b>שיטת עבודה במבחן:</b> כדי להראות שתכונה <b>לא</b> מתקיימת, מספיק להציג ריצה אחת (interleaving) שמפרה אותה. כדי להראות שתכונה <b>כן</b> מתקיימת, מניחים בשלילה, עוקבים אחרי סדר הקריאות והכתיבות ומגיעים לסתירה.</div>
+
+<h3>נכון / לא נכון</h3>
+<details class="q"><summary>אם יש הרעבה, בהכרח יש קיפאון.</summary><div class="ans"><b>לא נכון.</b> בהרעבה חוט אחד תקוע <b>בזמן שאחרים מתקדמים</b>. בקיפאון אף אחד לא מתקדם. כלומר הרעבה מעידה דווקא על כך שאין קיפאון.</div></details>
+<details class="q"><summary>אם יש קיפאון, בהכרח יש הרעבה.</summary><div class="ans"><b>לא נכון.</b> מאותה סיבה: בקיפאון כולם חסומים, ולכן אין "אחרים שמתקדמים". אף אחד מהמצבים לא גורר את השני.</div></details>
+<details class="q"><summary>בבעיית הפילוסופים הסועדים אפשר למנוע הרעבה.</summary><div class="ans"><b>נכון.</b> משתמשים במנעולים הוגנים. אפילו מנעול גלובלי אחד שהוא הוגן מונע הרעבה.</div></details>
+<details class="q"><summary>במערכת עם מעבד יחיד, חוטים יכולים לשפר ביצועים.</summary><div class="ans"><b>נכון.</b> בזכות חפיפה (overlap): בזמן שחוט אחד חסום על I/O, למשל קלט מהמשתמש, חוט אחר מחשב.</div></details>
+<details class="q"><summary>אם משתמשים רק בסמפורים שאינם בינאריים, ייתכן קיפאון.</summary><div class="ans"><b>נכון.</b> נניח s1=2 ו-s2=2. חוט 1 עושה <code>wait(s1); wait(s1); wait(s2)</code> וחוט 2 עושה <code>wait(s2); wait(s2); wait(s1)</code>. אם כל חוט מבצע את שתי הפקודות הראשונות שלו, שני הסמפורים יורדים ל-0, וכל חוט מחכה למשאב שהשני מחזיק. זו המתנה מעגלית.</div></details>
+<details class="q"><summary>מנעול מונע context switch בתוך הקטע הקריטי.</summary><div class="ans"><b>לא נכון.</b> מנעול רק מונע מחוט אחר להיכנס לאותו קטע קריטי. context switch עדיין יכול לקרות באמצע. נעילה היא לא ביטול פסיקות.</div></details>
+<details class="q"><summary>במחשב עם מעבד יחיד עדיף מנעול שלא מבצע spinning.</summary><div class="ans"><b>נכון.</b> כל עוד אני רץ, מי שמחזיק את המנעול לא רץ, ולכן גם לא ישחרר אותו. עדיף לוותר על המעבד (yield או חסימה). עם כמה מעבדים התשובה תלויה במנעול: עם TAS או TTAS ה-spinning פוגע בביצועים, ועם CLH או Anderson יש לו טעם.</div></details>
+
+<h3>תרגיל 1: מנעול עם turn = i</h3>
+<pre><code>int turn;
+void lock(int i)   { turn = i; while (turn != i); }
+void unlock(int i) { turn = 1-i; }</code></pre>
+<details class="q"><summary>האם המנעול מקיים מניעה הדדית, deadlock freedom והוגנות?</summary><div class="ans">
+<p><b>מניעה הדדית: לא.</b> חוט 0 כותב turn=0 ויוצא מה-while מיד. חוט 1 כותב turn=1 ויוצא גם הוא. שניהם בקטע הקריטי באותו זמן.</p>
+<p><b>Deadlock freedom: כן.</b> נניח בשלילה ששני החוטים תקועים ב-while. אז turn≠0 וגם turn≠1, אבל ל-turn נכתבים רק הערכים 0 ו-1. סתירה.</p>
+<p><b>הוגנות: לא.</b> חוט 0 כותב turn=0, ואז חוט 1 כותב turn=1 ונכנס. חוט 0 תקוע. חוט 1 משחרר (turn=0), וממש לפני שחוט 0 בודק את התנאי, חוט 1 קורא שוב ל-lock וכותב turn=1. אפשר לחזור על זה לנצח.</p>
+</div></details>
+<div class="trap"><b>מלכודת:</b> חוט שתופס משאב ולא משחרר אותו לעולם הוא באג, לא הרעבה. בהרעבה מישהו אחר <b>תופס ומשחרר</b> שוב ושוב, ואני אף פעם לא מצליח להיכנס.</div>
+
+<h3>תרגיל 2: מנעול עם turn = 1-i</h3>
+<pre><code>int turn;
+void lock(int i)   { turn = 1-i; while (turn != i); }
+void unlock(int i) { turn = 1-i; }</code></pre>
+<details class="q"><summary>אותה שאלה: מניעה הדדית, deadlock freedom והוגנות?</summary><div class="ans">
+<p><b>מניעה הדדית: כן.</b> נניח בשלילה ששני החוטים בקטע הקריטי. חוט 0 כתב turn←1 ואחר כך ראה turn==0, ולכן מישהו כתב 0 אחרי הכתיבה שלו, וזה יכול להיות רק חוט 1. חוט 1 כתב turn←0 ואחר כך ראה turn==1, אבל אחרי הכתיבה האחרונה (0) אף אחד לא כתב 1. סתירה.</p>
+<pre><code>0: turn ← 1
+1: turn ← 0
+0: turn == 0  ✓
+1: turn == 1  ✗ סתירה</code></pre>
+<p><b>Deadlock freedom: לא.</b> אם רק חוט 0 מנסה לתפוס את המנעול, הוא כותב turn=1 ונתקע לנצח. אף אחד לא מבטיח שחוט 1 יגיע לשחרר אותו.</p>
+<p><b>הוגנות: כן.</b> נניח שחוט 1 תקוע ורואה תמיד turn=0, ובינתיים חוט 0 נכנס ויוצא. בפעם הבאה שחוט 0 קורא ל-lock הוא כותב turn=1, ואז חוט 0 עצמו לא יוכל להיכנס עד שמישהו יכתוב 0. רק חוט 1 כותב 0, וזה קורה כשהוא נכנס. לכן חוט 1 ייכנס.</p>
+</div></details>
+<div class="scroll"><table><thead><tr><th></th><th>מנעול 1 (turn = i)</th><th>מנעול 2 (turn = 1-i)</th></tr></thead>
+<tbody><tr><td>מניעה הדדית</td><td>✗</td><td>✓</td></tr><tr><td>deadlock freedom</td><td>✓</td><td>✗ (כשחוט אחד לבד)</td></tr><tr><td>הוגנות</td><td>✗</td><td>✓</td></tr></tbody></table></div>
+<div class="trap"><b>מלכודת:</b> deadlock freedom חייב להתקיים גם כשרק חוט אחד מנסה לתפוס את המנעול. אסור להניח ששני החוטים משתתפים.</div>
+
+<h3>תרגיל 3: מנעול חד-פעמי עם check_add</h3>
+<p>מנעול חד-פעמי אין לו unlock. <code>lock</code> מחזיר 1 רק לחוט <b>הראשון</b> ו-0 לכל השאר. נתונה פקודה אטומית:</p>
+<pre><code>int check_add(int *p, int C) {
+  assert(*p &lt; C);        // קורס אם המונה כבר ≥ C
+  return (++*p == C);
+}</code></pre>
+<details class="q"><summary>א. מנעול ל-2 חוטים עם תא זיכרון אחד</summary><div class="ans">
+<p><code>check_add(lock,1)</code> לא טוב: החוט השני מקריס את התוכנית.</p>
+<p><code>check_add(lock,2)</code> לא טוב: דווקא החוט <b>השני</b> מקבל 1. ייתכן שהחוט השני לא יגיע לעולם, ואז הראשון נכשל למרות שהמנעול פנוי.</p>
+<p><b>נכון:</b></p>
+<pre><code>init(int *lock)  { *lock = 0; }
+lock2(int *lock) { return !check_add(lock, 2); }  // ראשון: 0→1, מחזיר !0 = 1</code></pre></div></details>
+<details class="q"><summary>ב. מנעול ל-3 חוטים עם שני תאי זיכרון</summary><div class="ans">
+<p><code>!check_add(l,3)</code> לא טוב: גם הראשון (0→1) וגם השני (1→2) מקבלים 1, כלומר שני חוטים "זוכים".</p>
+<p>הרעיון: <code>check_add(L1,3)</code> מזהה את החוט <b>האחרון</b> מבין השלושה. הוא מפסיד, והשניים הראשונים מתחרים על lock2:</p>
+<pre><code>init3(int *L1, int *L2) { *L1 = 0; *L2 = 0; }
+lock3(int *L1, int *L2) {
+  if (check_add(L1, 3)) return 0;   // החוט השלישי מפסיד
+  else return lock2(L2);            // שני הראשונים מתחרים
+}</code></pre></div></details>
+<details class="q"><summary>ג. מנעול ל-N חוטים</summary><div class="ans">
+<p>מכלילים את הרעיון: בכל שלב האחרון מפסיד, עד שנשארים שני חוטים ומשתמשים ב-lock2.</p>
+<pre><code>// רקורסיבי
+lockN(...) {
+  if (N == 2) return lock2(...);
+  if (check_add(cnt_N, N)) return 0;
+  return lock_{N-1}(...);
+}
+// איטרטיבי, מערך arr של N-1 תאים מאופסים
+for (int i = 0; i &lt; N-2; ++i)
+  if (check_add(&amp;arr[i], N-i)) return 0;
+return lock2(&amp;arr[N-2]);</code></pre>
+<div class="trap"><b>שימו לב:</b> בשקף ה-<code>return lock2</code> כתוב בתוך הלולאה. הכוונה היא אחרי הלולאה, כמו שכתוב כאן.</div></div></details>
+
+<h3>תרגיל 4: FlakyLock</h3>
+<pre><code>typedef struct { int turn; int busy; } FlakyLock;
+void init(FlakyLock *l) { l->busy = 0; }
+void lock(FlakyLock *l, int me) {
+  do {
+    do { l->turn = me; } while (l->busy);
+    l->busy = 1;
+  } while (l->turn != me);
+}
+void unlock(FlakyLock *l) { l->busy = 0; }</code></pre>
+<details class="q"><summary>מניעה הדדית? deadlock freedom?</summary><div class="ans">
+<p>אבחנה מהירה: מנעול לכל מספר חוטים שבנוי רק מ-load ו-store דורש לפחות N משתנים. כאן יש שניים, ולכן לפחות אחת התכונות חייבת להיכשל.</p>
+<p><b>Deadlock freedom: לא.</b> חוט 1 כותב turn=1, רואה busy=0 וכותב busy=1. לפני שהוא בודק את turn, חוט 2 כותב turn=2 ונתקע בלולאה הפנימית (busy=1). חוט 1 רואה turn≠1 ומסתובב שוב, ועכשיו גם הוא תקוע בלולאה הפנימית. שניהם תקועים לנצח.</p>
+<p><b>מניעה הדדית: כן.</b> חוט 1 נכנס, כלומר ביצע turn←1, ראה busy==0, כתב busy←1 וראה turn==1. הכתיבה האחרונה של חוט 2 ל-turn לפני שנכנס חייבת להיות בין turn←1 ל-turn==1 של חוט 1, אחרת חוט 1 היה רואה 2. אבל אחרי הכתיבה הזו חוט 2 צריך לראות busy==0, וזה בלתי אפשרי כי busy כבר 1 (או שחוט 1 ראה את busy אחרי הכתיבה של חוט 2). סתירה.</p></div></details>
+
+<h3>תרגיל 5: Barrier</h3>
+<p><code>checkin</code> חוסם עד ש-N חוטים קראו לו. אחרי זה כולם ממשיכים. אפשר להשתמש בו שוב ושוב.</p>
+<details class="q"><summary>א. מימוש עם מערך של N תאים (מאופסים), בלי פעולות אטומיות</summary><div class="ans">
+<pre><code>void checkin(Barrier *bar, int i) {
+  ++bar->arr[i];                        // הסבב שלי
+  for (int x = 0; x &lt; bar->N; ++x)
+    while (bar->arr[x] &lt; bar->arr[i]);  // מחכה שכולם יגיעו לסבב שלי
+}</code></pre>
+<p>כל חוט כותב רק לתא שלו, ולכן אין race.</p>
+<div class="trap"><b>מלכודת:</b> התנאי הוא <code>&lt;</code> ולא <code>!=</code>. חוט מהיר שכבר עבר לסבב הבא (התא שלו גדול יותר) לא צריך לעכב את האחרים.</div></div></details>
+<details class="q"><summary>ב. מימוש עם זיכרון מינימלי (מותר להשתמש בפעולות אטומיות)</summary><div class="ans">
+<p>שני תאים מספיקים: N ו-sum.</p>
+<pre><code>typedef struct { int N; int sum; } Barrier;   // sum = 0
+void checkin(Barrier *b) {
+  int v = fetch_and_add(&amp;b->sum, 1);   // הערך הקודם
+  while (b->sum / b->N == v / b->N);   // v/N = מספר הסבב שלי
+}</code></pre>
+<p>החוט ממתין כל עוד הסבב הנוכחי (sum/N) הוא עדיין הסבב שלו. כשהחוט ה-N בסבב מגדיל את sum, הסבב מתקדם וכולם משתחררים.</p>
+<div class="trap"><b>שימו לב:</b> בכתב היד התנאי הועתק כ-<code>while (v/N &lt;= sum/N)</code>. בצורה הזו הלולאה לא מסתיימת אף פעם. התנאי הנכון הוא <code>sum/N == v/N</code>, או באופן שקול <code>sum/N &lt;= v/N</code>.</div></div></details>

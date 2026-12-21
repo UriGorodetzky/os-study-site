@@ -1,0 +1,59 @@
+<!-- id: raid | nav: RAID | title: RAID -->
+<p class="src">עמ' 151–157</p>
+<p><b>RAID</b> הוא דיסק <b>לוגי</b> אחד שבנוי מכמה דיסקים פיזיים, ומערכת ההפעלה לא יודעת שהוא מורכב. הרעיון דומה לזיכרון וירטואלי, ואפשר לממש אותו בחומרה או בתוכנה. המטרות הן <b>מהירות</b> (מקביליות), <b>נפח</b> ו<b>אמינות</b>. משווים RAIDs לפי capacity, reliability (כמה דיסקים יכולים להתקלקל בלי לאבד מידע) ו-performance. סימונים: N דיסקים, B נפח של דיסק, S קצב סדרתי של דיסק, R קצב אקראי של דיסק (S &gt; R), ו-D זמן של פעולה אחת.</p>
+
+<div class="grid2">
+<div class="card"><h4>RAID-0: Striping</h4>
+<pre><code>chunk=1         chunk=2
+D0 D1 D2 D3     D0 D1 D2 D3
+ 0  1  2  3      0  2  4  6
+ 4  5  6  7      1  3  5  7</code></pre>
+<p><b>Stripe</b> היא שורה אחת של chunks על פני כל הדיסקים. chunk קטן נותן יותר מקביליות לבקשה אחת, אבל כל הדיסקים צריכים להתמקם. chunk גדול מקטין את זמן ה-positioning. ערך מקובל: 64KB.</p>
+<p>אין שום יתירות: אם דיסק אחד נופל, הנתונים אבדו.</p></div>
+<div class="card"><h4>RAID-1 (10): Mirroring</h4>
+<pre><code>D0 D1 D2 D3
+ 0  0  1  1
+ 2  2  3  3</code></pre>
+<p>כל בלוק נשמר L פעמים (mirroring level, בדרך כלל 2), וזוגות הדיסקים מחוברים ב-RAID-0. במקרה הגרוע אפשר לאבד L−1 דיסקים, ובמקרה הטוב N/2 (דיסק אחד מכל זוג).</p>
+<p>כל כתיבה הולכת לכל העותקים.</p></div>
+<div class="card"><h4>RAID-4: Parity disk</h4>
+<pre><code>D0 D1 D2 D3
+ 0  1  2  P(0⊕1⊕2)
+ 3  4  5  P(3⊕4⊕5)</code></pre>
+<p>ה-XOR מאפשר לשחזר כל דיסק שנפל: מחשבים XOR של כל השאר. דוגמה: 101 ⊕ 010 ⊕ 000 ⊕ 001 = 110.</p>
+<p>דיסק ה-parity הוא <b>צוואר בקבוק</b>, כי כל כתיבה עוברת דרכו.</p></div>
+<div class="card"><h4>RAID-5: Rotating parity</h4>
+<pre><code>D0 D1 D2 D3
+ 0  1  2  P
+ 3  4  P  5</code></pre>
+<p>ה-parity מפוזר בין כל הדיסקים, וכך כמה כתיבות קטנות יכולות לרוץ במקביל. RAID-5 טוב יותר מ-RAID-4 בכל פרמטר.</p></div>
+</div>
+
+<h3>Small-write problem</h3>
+<p>כתיבה אקראית לבלוק אחד ב-RAID-4 או RAID-5 מחייבת לעדכן גם את ה-parity:</p>
+<ul><li><b>Additive</b>: קוראים את כל שאר הבלוקים ב-stripe, מחשבים parity חדש וכותבים.</li>
+<li><b>Subtractive</b>: קוראים את הבלוק הישן ואת ה-parity הישן. P<sub>new</sub> = (old ⊕ new) ⊕ P<sub>old</sub>. סך הכול 2 קריאות ו-2 כתיבות, ולכן latency של 2D וקצב R/2 לכל דיסק.</li></ul>
+<p>ב-RAID-4 כל הכתיבות עוברות דרך דיסק ה-parity, ולכן הקצב הכולל הוא <b>R/2</b>. ב-RAID-5 אפשר להריץ N/2 כתיבות כאלה במקביל, ולכן הקצב הוא (R/2)·(N/2) = <b>(N/4)·R</b>.</p>
+
+<h3>טבלת הסיכום (למבחן)</h3>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Capacity</th><th>Reliability</th><th>Seq R</th><th>Seq W</th><th>Rand R</th><th>Rand W</th><th>Write latency</th></tr></thead>
+<tbody>
+<tr><td><b>RAID-0</b></td><td>N·B</td><td>0</td><td>N·S</td><td>N·S</td><td>N·R</td><td>N·R</td><td>D</td></tr>
+<tr><td><b>RAID-1</b></td><td>N·B/2</td><td>1 (במקרה הטוב N/2)</td><td>(N/2)·S</td><td>(N/2)·S</td><td>N·R</td><td>(N/2)·R</td><td>D</td></tr>
+<tr><td><b>RAID-4</b></td><td>(N−1)·B</td><td>1</td><td>(N−1)·S</td><td>(N−1)·S</td><td>(N−1)·R</td><td>R/2</td><td>2D</td></tr>
+<tr><td><b>RAID-5</b></td><td>(N−1)·B</td><td>1</td><td>(N−1)·S</td><td>(N−1)·S</td><td>N·R</td><td>(N/4)·R</td><td>2D</td></tr>
+</tbody></table></div>
+<div class="trap"><b>פער בין הסיכום לטבלה:</b> בטקסט של הסיכום כתוב שקריאה סדרתית ב-RAID-1 וב-RAID-5 היא N·S. בטבלה, שלקוחה מ-OSTEP, כתוב (N/2)·S ו-(N−1)·S. ההסבר: בקריאה סדרתית כל דיסק "מדלג" על בלוקים של עותק או של parity, ולכן הוא מנוצל רק בחלקו. במבחן כדאי ללכת לפי הטבלה ולהסביר את הנימוק. בנוסף, ב-RAID-0 קריאה אקראית היא N·R (בסיכום כתוב בטעות N·S).</div>
+<div class="key"><b>מה לבחור:</b> ביצועים בלבד, בלי אמינות → RAID-0. ביצועים אקראיים יחד עם אמינות → RAID-1. נפח יחד עם אמינות, או I/O סדרתי → RAID-5. אף פעם לא RAID-4.</div>
+
+<div class="practice">
+<details class="q"><summary>4 דיסקים של 1TB, כל אחד עם S = 100MB/s ו-R = 1MB/s. חשבו נפח, קצב כתיבה אקראית וקצב קריאה סדרתית ל-RAID-0, RAID-1, RAID-4 ו-RAID-5.</summary><div class="ans">
+<p>RAID-0: נפח 4TB, כתיבה אקראית 4MB/s, קריאה סדרתית 400MB/s.</p>
+<p>RAID-1: נפח 2TB, כתיבה אקראית 2MB/s, קריאה סדרתית 200MB/s.</p>
+<p>RAID-4: נפח 3TB, כתיבה אקראית 0.5MB/s, קריאה סדרתית 300MB/s.</p>
+<p>RAID-5: נפח 3TB, כתיבה אקראית 4/4 · 1 = 1MB/s, קריאה סדרתית 300MB/s.</p></div></details>
+<div class="mcq" data-a="2"><p>איזו בעיה של RAID-4 פותר RAID-5?</p>
+<button>נפח האחסון</button><button>הקריאה הסדרתית</button><button>צוואר הבקבוק בכתיבות אקראיות (דיסק parity יחיד)</button>
+<div class="why">ה-parity מפוזר בין הדיסקים, ולכן כתיבות קטנות לא ממתינות כולן לאותו דיסק.</div></div>
+</div>

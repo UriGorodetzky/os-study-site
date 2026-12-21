@@ -1,0 +1,66 @@
+<!-- id: threads | nav: חוטים | title: חוטים (Threads) ו-pthreads -->
+<p class="src">עמ' 75–83</p>
+<p>לפי <b>חוק Moore</b>, מספר הטרנזיסטורים במעבד ממשיך להכפיל את עצמו, אבל מהירות השעון נעצרה בסביבות 2005. לכן מוסיפים <b>ליבות</b>, וקוד יכול לרוץ מהר יותר רק אם הוא מחולק לחלקים שרצים במקביל. אפשר לעשות את זה עם כמה תהליכים, אבל זה כבד: התקשורת ביניהם קשה, fork מעתיק זיכרון, ו-context switch בין תהליכים יקר.</p>
+
+<h3>תהליך הוא מיכל, חוט הוא מה שרץ</h3>
+<div class="grid2">
+<div class="card"><h4>משותף לכל החוטים של תהליך (PCB)</h4><p>PID, מרחב הכתובות (code, data, heap), קבצים פתוחים, signal handlers.</p></div>
+<div class="card"><h4>פרטי לכל חוט (TCB)</h4><p>TID (ייחודי רק בתוך התהליך, ולא בהכרח מספר), <b>רגיסטרים</b> (כולל PC ו-SP), ו<b>מחסנית</b> משלו.</p></div>
+</div>
+<p>מערכת ההפעלה מתזמנת <b>חוטים</b>, לא תהליכים. context switch בין שני חוטים של <b>אותו תהליך</b> זול יותר, כי לא צריך להחליף את מרחב הכתובות ואת טבלת הדפים. המחסנית של חוט "שייכת" לו, אבל היא לא מוגנת: כל חוט אחר באותו תהליך יכול לקרוא אותה ולכתוב אליה.</p>
+<div class="key">יש שתי סיבות להשתמש בחוטים: <b>Parallelism</b>, לחלק עבודה בין כמה ליבות (למשל 10 חוטים שכל אחד עובר על עשירית מהמערך), ו-<b>Overlap</b>, שחוט אחד יוכל להמשיך לעבוד בזמן שחוט אחר חסום על I/O, למשל ב-scanf.</div>
+
+<h3>איך חוטים ממומשים</h3>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>User threads</th><th>Kernel threads</th><th>היברידי</th></tr></thead><tbody>
+<tr><td>מי מכיר את החוטים</td><td>רק ספרייה ב-user mode. ה-OS מכיר רק את התהליך</td><td>ה-OS מכיר כל חוט</td><td>ה-OS מכיר N חוטים (בערך כמספר הליבות), ומעליהם המתכנת מגדיר יותר חוטים לוגיים</td></tr>
+<tr><td>מקביליות אמיתית</td><td><b>אין</b>. מתאים רק ל-overlap</td><td><b>יש</b></td><td>יש, עד N חוטים בו-זמנית</td></tr>
+<tr><td>עלות</td><td>זולים</td><td>יקרים יותר: יצירת חוט היא קריאת מערכת, וכל החלפה עוברת דרך ה-kernel</td><td>איזון בין השניים</td></tr>
+</tbody></table></div>
+
+<h3>pthreads</h3>
+<pre><code>int pthread_create(pthread_t *thread, pthread_attr_t *attr /*NULL*/,
+                   void *(*start_routine)(void*), void *arg);
+int pthread_join(pthread_t th, void **thread_return);
+pthread_t pthread_self();
+int pthread_cancel(pthread_t th);      // מי שמחכה ב-join יקבל PTHREAD_CANCELED
+void pthread_exit(void *retval);
+// gcc prog.c -Wall -o prog -pthread</code></pre>
+<p>כל הפונקציות האלה מחזירות <b>0 בהצלחה</b>, וכל ערך אחר הוא שגיאה. הפונקציה שהחוט מריץ חייבת להיות מהצורה <code>void* f(void*)</code>. בניגוד ל-wait של תהליכים, ב-pthreads <b>כל חוט יכול לעשות join לכל חוט אחר</b> באותו תהליך, כי בין חוטים אין יחס של parent ו-child.</p>
+
+<h4>החוט הראשי</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>פעולה</th><th>מה קורה</th></tr></thead><tbody>
+<tr><td><code>return</code> מ-main</td><td><b>כל התהליך</b> מסתיים, גם אם חוטים אחרים עוד רצים</td></tr>
+<tr><td><code>pthread_exit</code> ב-main</td><td>רק החוט הראשי מסתיים. <b>התהליך ממשיך</b> עד שכל החוטים מסתיימים</td></tr>
+<tr><td><code>exit()</code> מחוט כלשהו</td><td>כל החוטים וכל התהליך מסתיימים מיד</td></tr>
+</tbody></table></div>
+
+<h4>פלטים אפשריים</h4>
+<pre><code>pthread_create(&amp;t1, NULL, mythread, "A");
+pthread_create(&amp;t2, NULL, mythread, "B");
+// בלי join</code></pre>
+<p>הפלט יכול להיות "A B", "B A", רק "A", רק "B" <b>או כלום</b>, כי main יכול להסתיים לפני שהחוטים מספיקים לרוץ. אם מוסיפים join לשני החוטים, מובטח ששניהם יודפסו, אבל הסדר ביניהם עדיין לא ידוע.</p>
+
+<h4>מלכודת: מצביע למשתנה מקומי</h4>
+<pre><code>void foo() {
+  int a = 10;
+  pthread_create(&amp;thr, NULL, PrintVar, &amp;a);   // &amp;a מצביע למחסנית של foo
+}</code></pre>
+<div class="trap">אם <code>foo</code> חוזרת לפני שהחוט קורא את <code>a</code>, המשתנה כבר לא קיים. החוט יכול להדפיס 10, זבל, או 0, יכול לקרוס, ואם התהליך כבר הסתיים לא יודפס כלום. <b>הפתרון:</b> join לפני ש-foo חוזרת, להקצות את המשתנה עם malloc (ולזכור free), או להשתמש במשתנה גלובלי. אותו כלל חל על ערך ההחזר של החוט: אסור להחזיר מצביע למשתנה מקומי.</div>
+
+<h4>שילוב חוטים עם fork ו-exec</h4>
+<p><b>exec</b> בתוכנית עם כמה חוטים מוחקת את מרחב הכתובות, בזמן שחוטים אחרים אולי עדיין משתמשים בו, ולכן התהליך יכול לקרוס. <b>fork</b> מעתיקה <b>רק את החוט שקרא לה</b>, והוא הופך לחוט הראשי של התהליך החדש. החוטים האחרים לא מועתקים, בין השאר כי לא הייתה להם דרך לדעת אם הם ב-parent או ב-child. ההמלצה הכללית היא לא לשלב בין קריאות של חוטים לקריאות של תהליכים.</p>
+
+<h4>משתנה משותף</h4>
+<p>שני חוטים מריצים <code>++counter</code> עשרה מיליון פעמים כל אחד על משתנה גלובלי. התוצאה קטנה מ-20M ושונה מריצה לריצה. זה <b>race condition</b>, והפתרונות לו מתחילים בפרק הבא, Locks.</p>
+
+<div class="practice">
+<div class="mcq" data-a="2"><p>החוט הראשי יוצר 3 חוטים וקורא ל-<code>pthread_exit(0)</code>. מה קורה לשלושת החוטים?</p>
+<button>הם נהרגים מיד</button><button>הם הופכים לזומבים</button><button>הם ממשיכים לרוץ, והתהליך מסתיים כשכולם מסיימים</button>
+<div class="why">pthread_exit ב-main מסיים רק את החוט הראשי, לא את התהליך.</div></div>
+<div class="mcq" data-a="0"><p>חוט אחד מתוך 4 קורא ל-fork. כמה חוטים יהיו בתהליך החדש?</p>
+<button>1</button><button>4</button><button>5</button>
+<div class="why">רק החוט שקרא ל-fork מועתק, והוא הופך לחוט הראשי של ה-child.</div></div>
+<div class="mcq" data-a="1"><p>מה <b>לא</b> משותף בין החוטים של אותו תהליך?</p>
+<button>ה-heap</button><button>הרגיסטרים</button><button>הקבצים הפתוחים</button><button>המשתנים הגלובליים</button>
+<div class="why">לכל חוט יש רגיסטרים ומחסנית משלו, ששמורים ב-TCB שלו.</div></div>
+</div>

@@ -1,0 +1,59 @@
+<!-- id: deadlock | nav: Deadlock | title: באגים במקביליות ו-Deadlock -->
+<p class="src">עמ' 120–126</p>
+<p>באגים בקוד מקבילי לא דטרמיניסטיים. גם מיליון הרצות תקינות לא מוכיחות כלום, ואפילו <code>printf</code> יכול "לתקן" באג, כי הוא משנה את התזמון. מחלקים את הבאגים לשני סוגים: <b>deadlock</b> ו-<b>non-deadlock</b>.</p>
+
+<h3>באגים שאינם deadlock</h3>
+<div class="grid2">
+<div class="card"><h4>Atomicity violation</h4>
+<pre><code>// T1                           // T2
+if (thd->proc_info)             thd->proc_info = NULL;
+  fputs(thd->proc_info, …);</code></pre>
+<p>הכוונה הייתה שהבדיקה והשימוש יקרו יחד, אטומית, אבל שום דבר לא הבטיח את זה. אם T2 רץ בין שתי השורות של T1, נקרא fputs על NULL. <b>תיקון:</b> מנעול סביב שני הקטעים.</p></div>
+<div class="card"><h4>Order violation</h4>
+<pre><code>// T1: init()                   // T2: mMain()
+mThread = PR_CreateThread(…);   mState = mThread->State;</code></pre>
+<p>הקוד מניח ש-T1 רץ קודם, ושום דבר לא מבטיח את זה. <b>תיקון:</b> condition variable עם דגל <code>mtInit</code> ו-<code>while (mtInit==0) wait</code>.</p></div>
+</div>
+
+<h3>Deadlock</h3>
+<pre><code>// T1                 // T2
+lock(&amp;L1);            lock(&amp;L2);
+lock(&amp;L2);            lock(&amp;L1);       // T1 ← L1 ← T2 ← L2 ← T1: מעגל</code></pre>
+<div class="trap"><b>מלכודת:</b> ל-deadlock freedom <b>אין הרכבה</b>. שני מנעולים שכל אחד מהם בנפרד deadlock-free יכולים ביחד ליצור deadlock. בנוסף, אנקפסולציה ו"קופסה שחורה" לא מסתדרות עם מנעולים: אם קוראים לפונקציה שתופסת מנעולים בפנים, לא יודעים באיזה סדר הם נתפסים.</div>
+<div class="key"><b>כדי ש-deadlock יקרה, כל 4 התנאים חייבים להתקיים יחד. כדי למנוע אותו, מספיק לשבור אחד מהם.</b></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>תנאי</th><th>מה זה</th><th>איך שוברים אותו</th><th>מחיר</th></tr></thead>
+<tbody>
+<tr><td><b>Circular wait</b></td><td>חוטים תופסים משאבים בסדר הפוך</td><td><b>סדר גלובלי קבוע</b> של תפיסת מנעולים (תמיד L1 ואחר כך L2)</td><td>לא תמיד אפשרי, למשל כשיש אנקפסולציה</td></tr>
+<tr><td><b>Hold and wait</b></td><td>חוט מחזיק משאב ובאותו זמן מחכה לאחר</td><td>מנעול <b>master</b> שעוטף את תפיסת כל המנעולים</td><td>פוגע במקביליות</td></tr>
+<tr><td><b>No preemption</b></td><td>אי אפשר לקחת מחוט מנעול שהוא מחזיק</td><td><code>trylock</code>: אם לא הצליח לתפוס, משחרר את מה שכבר תפס ומנסה מחדש</td><td><b>livelock</b>, שפותרים עם המתנה אקראית (backoff)</td></tr>
+<tr><td><b>Mutual exclusion</b></td><td>משאב בלעדי</td><td>מבני נתונים <b>lock-free</b> או wait-free שבנויים על CAS</td><td>קשה לכתוב, ולא תמיד מהיר יותר</td></tr>
+</tbody></table></div>
+<pre><code>// trylock עם backoff
+while (1) {
+  lock(&amp;L1);
+  if (trylock(&amp;L2)) break;       // הצלחנו לתפוס את שניהם
+  unlock(&amp;L1);
+  sleep(rand() % X);
+}</code></pre>
+<p><b>Livelock</b>: החוטים רצים ומבצעים פקודות, אבל המערכת לא מתקדמת. למשל, שני חוטים תופסים כל אחד מנעול, נכשלים ב-trylock, משחררים, ושוב ושוב באותו תזמון בדיוק.</p>
+
+<h3>Lock-free: הכנסה לרשימה עם CAS</h3>
+<pre><code>void insert(int value) {
+  node_t *n = malloc(sizeof(node_t));
+  n->value = value;
+  do {
+    n->next = head;
+  } while (!CompareAndSwap(&amp;head, n->next, n));   // אם head השתנה בינתיים, מנסים שוב
+}</code></pre>
+<p>אין המתנה, ולכן <b>אין deadlock</b>. אין גם livelock, כי אם ה-CAS שלי נכשל זה אומר שחוט אחר הצליח, והמערכת התקדמה. אבל חוט בודד <b>יכול להיות מורעב</b>. זה ההבדל בין lock-free (המערכת כולה תמיד מתקדמת) לבין wait-free (כל חוט מתקדם).</p>
+
+<div class="practice">
+<div class="mcq" data-a="3"><p>שבירה של איזה תנאי יוצרת סכנה של livelock?</p>
+<button>Circular wait</button><button>Hold and wait</button><button>Mutual exclusion</button><button>No preemption (trylock)</button>
+<div class="why">חוטים משחררים ומנסים שוב באותו תזמון, שוב ושוב.</div></div>
+<div class="mcq" data-a="0"><p>הכנסה ל-lock-free list עם CAS. מה מהבאים <b>כן</b> יכול לקרות?</p>
+<button>הרעבה של חוט מסוים</button><button>Deadlock</button><button>שני איברים שנכנסו נעלמים</button>
+<div class="why">המערכת כולה מתקדמת, אבל חוט מסוים יכול להפסיד ב-CAS שוב ושוב.</div></div>
+<details class="q"><summary>הפונקציה transfer(a, b) נועלת את a ואחר כך את b. חוט 1 קורא ל-transfer(x, y) וחוט 2 קורא ל-transfer(y, x). מה הבעיה, ואיך מתקנים אותה בלי מנעול master?</summary><div class="ans">יש circular wait, כי כל חוט נועל את המנעולים בסדר אחר. מתקנים עם סדר גלובלי: נועלים תמיד קודם את המנעול שהכתובת שלו נמוכה יותר, למשל <code>if (a &lt; b) {lock(a); lock(b);} else {lock(b); lock(a);}</code>.</div></details>
+</div>

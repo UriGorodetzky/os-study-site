@@ -1,0 +1,53 @@
+<!-- id: ssd | nav: SSD | title: SSD וזיכרון Flash -->
+<p class="src">עמ' 185–191</p>
+<p>ב-SSD אין חלקים נעים, ולכן הפער בין גישה אקראית לסדרתית קטן בהרבה. מבנה זיכרון ה-NAND flash: <b>bank</b>, בתוכו <b>blocks</b> (128KB–4MB), ובתוכם <b>pages</b> (2–4KB). שימו לב שהמילה "block" כאן לא אומרת את מה שהיא אומרת במערכת קבצים.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>פעולה</th><th>יחידה</th><th>זמן</th><th>תנאי</th></tr></thead>
+<tbody><tr><td>read</td><td>page</td><td>עשרות µs</td><td>רק מדף valid</td></tr>
+<tr><td>program (כתיבה)</td><td>page</td><td>מאות µs</td><td>רק לדף <b>erased</b></td></tr>
+<tr><td>erase</td><td><b>block שלם</b> (הכול הופך ל-1)</td><td>אלפי µs (מילישניות)</td><td>מוחק את כל הדפים בבלוק</td></tr></tbody></table></div>
+<pre><code>iiii → Erase() → EEEE → Program(0) → VEEE → Program(0) → error!
+     → Program(1) → VVEE → Erase() → EEEE</code></pre>
+<div class="trap"><b>מלכודת:</b> כדי לכתוב שוב לדף צריך למחוק את <b>כל הבלוק</b>. שאר הדפים בבלוק אובדים, אלא אם קוראים ושומרים אותם קודם.</div>
+<div class="grid2">
+<div class="card"><h4>סוגי תאים</h4>
+<div class="scroll"><table><thead><tr><th></th><th>Read</th><th>Write</th><th>Erase</th></tr></thead><tbody>
+<tr><td>SLC</td><td>25µs</td><td>200–300µs</td><td>1.5–2ms</td></tr><tr><td>MLC</td><td>50µs</td><td>600–900µs</td><td>~3ms</td></tr><tr><td>TLC</td><td>~75µs</td><td>~900–1350µs</td><td>~4.5ms</td></tr></tbody></table></div>
+<p>SLC מהיר ועמיד יותר, אבל יקר.</p></div>
+<div class="card"><h4>שתי בעיות של התאים</h4>
+<p><b>Wear out:</b> לכל תא יש מספר סופי של מחזורי erase+program: בערך 100,000 ב-SLC ובערך 10,000 ב-MLC. המספר הזה הוא <b>לכל תא</b>, לא לכל הכונן.</p>
+<p><b>Read/program disturbs:</b> הרבה קריאות או כתיבות לדף אחד משבשות ביטים בדפים <b>הסמוכים</b> לו.</p></div>
+</div>
+
+<h3>FTL: Flash Translation Layer</h3>
+<p>כלפי חוץ הכונן נראה כמו מערך של דפים לוגיים עם read ו-write. הבקר, עם ה-RAM שלו, מתרגם את זה ל-read, program ו-erase, ומנצל את כל שבבי ה-flash במקביל. המטרות הן להקטין את ה-<b>write amplification</b> (היחס בין מה שנכתב בפועל לבין מה שהמשתמש ביקש) ולפזר את השחיקה.</p>
+<div class="grid2">
+<div class="card"><h4>Direct mapping: לוגי i = פיזי i</h4><p>כדי לכתוב דף אחד צריך לקרוא את 3 הדפים האחרים בבלוק, למחוק את הבלוק ולכתוב 4 דפים. ה-write amplification גדול מאוד, ודפים "חמים" נשחקים מהר. גרוע.</p></div>
+<div class="card"><h4>Log-structured FTL</h4><p>כל כתיבה הולכת לדף ה-erased הבא ב-log, ומעדכנים מיפוי לוגי → פיזי. הכתיבות מתפזרות על כל הכונן, מחיקות נדירות, והשחיקה מתאזנת מעצמה. החסרונות: נוצר זבל, וטבלת המיפוי גדולה.</p></div>
+</div>
+<pre><code>Write(100)=a1  Write(101)=a2  Write(2000)=b1  Write(2001)=b2
+Block0: a1 a2 b1 b2   map: 100→0 101→1 2000→2 2001→3
+Write(100)=c1  Write(101)=c2   → Block1: c1 c2 E E   map: 100→4 101→5
+GC: a1,a2 הם זבל → מעתיקים את b1,b2 לסוף ה-log (2000→6, 2001→7) → Erase(Block0)</code></pre>
+<p>Garbage collection כאן יקר, גם בזמן וגם בשחיקה, ולכן מריצים אותו לעתים רחוקות. בלוק שכולו זבל הוא המקרה הזול ביותר: רק erase, בלי להעתיק כלום. המיפוי נשמר ב-RAM של הבקר, וגם ב-flash (OOB בכל דף, ובאזור שדומה ל-checkpoint region).</p>
+
+<h3>גודל טבלת המיפוי</h3>
+<p>מיפוי לכל דף בכונן של 1TB עם דפים של 4KB: 2<sup>40</sup>/2<sup>12</sup> = 2<sup>28</sup> רשומות, כלומר מאות מיליוני רשומות (בסיכום כתוב "1G"). זה יותר מדי בשביל ה-RAM של הבקר.</p>
+<ul>
+<li><b>מיפוי לפי בלוק</b>: מחלקים את הכתובות הלוגיות ל-<b>chunks</b> בגודל של בלוק, וממפים chunk → בלוק פיזי. עם כ-1000 דפים בבלוק, הטבלה קטנה פי 1000. למשל עם 4 דפים בבלוק, כתובת 2002 שייכת ל-chunk 500 (2000/4) בהיסט 2: אם 500→4, הדף הפיזי הוא 6. <b>החיסרון:</b> כדי לעדכן דף אחד צריך להעתיק את כל הבלוק.</li>
+<li><b>Hybrid</b>: מספר קטן של <b>log blocks</b> עם מיפוי לכל דף (log table), ושאר הבלוקים הם <b>data blocks</b> עם מיפוי לכל chunk (data table). בקריאה מחפשים קודם ב-log table. מדי פעם עושים <b>merge</b>: כשנאספו כל הדפים של chunk מסוים ב-log, כותבים אותם לבלוק data חדש.</li>
+</ul>
+<div class="key"><b>Wear leveling:</b> ה-log מפזר את הכתיבות, אבל נתונים שאף פעם לא משתנים "תוקעים" בלוקים שלא נשחקים, ואז שאר הכונן נשחק מהר יותר. לכן הבקר מעביר מדי פעם נתונים ישנים למקום אחר, וכך גם הבלוקים שלהם נכנסים לסבב.</div>
+
+<h3>SSD מול HDD (MB/s)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>כונן</th><th>Rand read</th><th>Rand write</th><th>Seq read</th><th>Seq write</th></tr></thead><tbody>
+<tr><td>Samsung 840 Pro SSD</td><td>103</td><td>287</td><td>421</td><td>384</td></tr>
+<tr><td>Seagate 600 SSD</td><td>84</td><td>252</td><td>424</td><td>374</td></tr>
+<tr><td>Intel 335 SSD</td><td>39</td><td>222</td><td>344</td><td>354</td></tr>
+<tr><td>Seagate Savvio 15K.3 HDD</td><td>2</td><td>2</td><td>223</td><td>223</td></tr></tbody></table></div>
+<div class="trap"><b>למבחן:</b> ב-HDD הפער בין אקראי לסדרתי הוא בערך פי 100, וב-SSD בערך פי 4 עד 10. ב-SSD <b>כתיבה אקראית מהירה מקריאה אקראית</b>, כי ה-log הופך כתיבות אקראיות לסדרתיות.</div>
+
+<div class="practice">
+<div class="mcq" data-a="2"><p>למה כתיבה של דף בודד ב-direct mapping יקרה כל כך?</p>
+<button>כי program איטי מ-read</button><button>כי הבקר צריך לעדכן את טבלת המיפוי</button><button>כי צריך למחוק את כל הבלוק ולכתוב מחדש את כל הדפים שבו</button>
+<div class="why">אפשר לכתוב רק לדף erased, ו-erase עובד רק על בלוק שלם. זה write amplification.</div></div>
+</div>

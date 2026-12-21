@@ -1,0 +1,64 @@
+<!-- id: procapi | nav: fork/exec/wait | title: Process API: fork, wait, exec, זומבים וסיגנלים -->
+<p class="src">עמ' 26–37</p>
+<p><b>POSIX</b> הוא סטנדרט של קריאות מערכת, וכל מערכת הפעלה שתומכת בו יכולה לממש אותן איך שהיא רוצה. התהליכים מסודרים ב<b>עץ</b> שהשורש שלו הוא <b>init</b> (pid=1). <code>getpid()</code> מחזיר את ה-PID של התהליך, ו-<code>getppid()</code> מחזיר את ה-PID של ההורה.</p>
+
+<h3>fork()</h3>
+<p><code>fork</code> יוצרת <b>עותק</b> של התהליך שקרא לה (מאחורי הקלעים היא עטיפה של <code>clone</code>). שני העותקים ממשיכים לרוץ <b>מהשורה שאחרי fork</b>. יש ביניהם רק שני הבדלים: ל-child יש PID משלו, ו-fork מחזירה ערך שונה בכל אחד מהם.</p>
+<div class="key">fork מחזירה <b>אצל ה-parent</b> את ה-PID של ה-child, <b>אצל ה-child</b> את הערך 0, ו<b>במקרה של כישלון</b> את הערך −1 (ואז לא נוצר תהליך). כמעט כל קריאת מערכת מחזירה −1 כשהיא נכשלת.</div>
+<pre><code>int rc = fork();
+if (rc &lt; 0)       { fprintf(stderr, "fork failed\n"); exit(1); }
+else if (rc == 0) { printf("child of %d (pid:%d)\n", getppid(), getpid()); }
+else              { printf("parent of %d (pid:%d)\n", rc, getpid()); }</code></pre>
+<p><b>Copy-on-write:</b> אחרי fork הזיכרון לא מועתק מיד. ה-parent וה-child חולקים אותו, ודף מועתק רק ברגע שאחד מהם כותב אליו.</p>
+<div class="trap"><b>שתי מלכודות:</b> (1) סדר ההדפסות <b>לא דטרמיניסטי</b>, כי אי אפשר לדעת מי ירוץ קודם. (2) אם ה-parent מסתיים לפני ה-child, ה-child הופך ל"יתום" ומאומץ על ידי <b>init</b>, ולכן <code>getppid()</code> יחזיר אצלו 1.</div>
+
+<h4>תרגילי "peculiar"</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>קוד</th><th>תשובה</th><th>למה</th></tr></thead><tbody>
+<tr><td><code>fork(); fork(); printf</code></td><td>4 הדפסות</td><td>כל fork מכפיל את מספר התהליכים: 2², כלומר n קריאות ל-fork יוצרות 2<sup>n</sup> תהליכים</td></tr>
+<tr><td><code>pid=fork(); if(pid) fork(); fork(); printf</code></td><td>6</td><td>רק ה-parent נכנס ל-if, אז אחרי שתי השורות הראשונות יש 3 תהליכים. ה-fork האחרון מכפיל: 3×2 = 6</td></tr>
+<tr><td><code>fork(); if(fork()) fork(); fork();</code></td><td>12 תהליכים</td><td>אחרי השורה הראשונה יש 2. בתנאי של ה-if כל אחד מהם יוצר child, אז יש 4. שני ה-parents (שקיבלו ערך שונה מ-0) נכנסים ל-if ויוצרים עוד 2, אז יש 6. ה-fork האחרון מכפיל: 12</td></tr>
+<tr><td><code>x=0; if(fork()){sleep(5); print x} else x+=3;</code></td><td>0</td><td>ל-child יש <b>עותק</b> משלו של x, ולכן השינוי שלו לא משפיע על ה-parent</td></tr>
+<tr><td>אותו קוד, אבל ה-print נמצא אחרי ה-if</td><td>בדרך כלל "3" ואז "0", אבל זה לא מובטח</td><td>גם <code>sleep</code> לא מבטיח סדר מסוים</td></tr>
+<tr><td><code>fork(); printf("hello\n")</code>: האם יכול לצאת "hehellollo"?</td><td>תיאורטית כן</td><td>בפועל זה נדיר, כי printf כותבת לבאפר ומוציאה שורה שלמה בבת אחת</td></tr>
+</tbody></table></div>
+
+<h3>wait / waitpid</h3>
+<p><code>wait(NULL)</code> חוסם את ה-parent עד ש<b>child כלשהו</b> מסתיים, ומחזיר −1 אם אין לו children. <code>waitpid(pid, NULL, 0)</code> מחכה ל-child מסוים. אפשר לחכות <b>רק לתהליכים שהם children</b>. כדי לחכות לכל ה-children: <code>while (wait(NULL) != -1);</code>. אחרי wait הסדר דטרמיניסטי: בדוגמה למעלה, עם wait, הפלט תמיד יהיה "3" ואז "0".</p>
+
+<h3>exec</h3>
+<p><code>execvp(prog, argv)</code> מחליפה את כל תוכן התהליך, כלומר את הקוד והזיכרון, בתוכנית אחרת. ה-PID נשאר אותו PID. <b>אם exec מצליחה, היא לא חוזרת</b>, כך שקוד שנמצא אחריה רץ רק אם היא נכשלה. ב-argv, האיבר הראשון הוא שם התוכנית והאחרון הוא <code>NULL</code>.</p>
+<pre><code>// כך עובד shell
+while (1) {
+  char **args = read_user();
+  pid_t rc = fork();
+  if (rc == 0) { /* redirection וכו' */ execvp(args[0], args); }
+  else if (!background) waitpid(rc, NULL, 0);    // עם &amp; לא מחכים
+}</code></pre>
+<p>למה צריך גם fork וגם exec? כי בין שתי הקריאות ה-shell יכול להכין את ה-child, למשל לבצע הפניית קלט/פלט (redirection), בלי לשנות שום דבר בתוכנית שתרוץ.</p>
+
+<h3>זומבים</h3>
+<p><b>זומבי</b> הוא תהליך שהסתיים, אבל הרשומה שלו בטבלת התהליכים עדיין קיימת כי אף אחד לא קרא עליו wait. ב-<code>ps</code> הוא מופיע כ-<b>defunct</b>. wait לא רק מחכה ל-child, היא גם <b>מפנה</b> את הרשומה שלו. מערכת ההפעלה לא מפנה זומבים בעצמה, כי ה-parent עשוי עוד לקרוא wait.</p>
+<div class="grid2">
+<div class="card"><h4>דרכים למנוע זומבים</h4><ol><li>לקרוא <code>wait</code> על כל child.</li><li>ה-parent מסתיים (או שהורגים אותו עם <code>kill -9</code>). אז init מאמץ את ה-children ומפנה אותם.</li><li>handler ל-<b>SIGCHLD</b> שקורא wait.</li><li><code>SIG_IGN</code> על SIGCHLD: מערכת ההפעלה פשוט לא יוצרת זומבים.</li><li>ה-shell קורא מדי פעם ל-wait שלא חוסם (non-blocking).</li></ol></div>
+<div class="card"><h4>Signals</h4><p>סיגנלים הם "אירועים" שנשלחים לתהליך. <b>הם לא פסיקות</b>: פסיקה מטופלת ב-kernel, וסיגנל מטופל אצל התהליך. לכל תהליך יש טבלת handlers (בתוך ה-kernel), ו-<b>child יורש אותה ב-fork</b>.</p>
+<p>SIGINT נשלח כשלוחצים Ctrl+C. SIGSEGV נשלח בגישה לא חוקית לזיכרון. SIGCHLD נשלח כש-child מסתיים. SIGKILL הוא signal מספר 9.</p></div>
+</div>
+<div class="trap">אי אפשר לתפוס, לשנות או להתעלם מ-<b>SIGKILL</b> ומ-<b>SIGSTOP</b>. הפקודה <code>kill(pid, sig)</code> שולחת <b>כל</b> סיגנל, לא רק SIGKILL.</div>
+<pre><code>void handler(int sig) {                 // חתימה: void f(int)
+  if (sig == SIGCHLD) wait(NULL);
+}
+struct sigaction act;
+sigemptyset(&amp;act.sa_mask);
+act.sa_handler = handler;               // או SIG_IGN
+act.sa_flags = 0;
+sigaction(SIGCHLD, &amp;act, NULL);         // הפרמטר השלישי שומר את ה-handler הקודם (אפשר NULL)</code></pre>
+
+<div class="practice">
+<details class="q"><summary>כמה תהליכים יש בסך הכול (כולל התהליך המקורי) אחרי <code>for (i=0;i&lt;3;i++) fork();</code>? וכמה אחרי <code>for (i=0;i&lt;3;i++) if (fork()==0) break;</code>?</summary><div class="ans">בלולאה הראשונה כל תהליך ממשיך את הלולאה, ולכן יש 2³ = <b>8</b> תהליכים. בלולאה השנייה כל child יוצא מהלולאה מיד, ורק התהליך המקורי ממשיך לקרוא ל-fork, אז יש 1+3 = <b>4</b> תהליכים.</div></details>
+<div class="mcq" data-a="1"><p>child קורא ל-<code>execvp("ls", args)</code> והקריאה מצליחה. מה קורה ל-printf שבא אחריה?</p>
+<button>הוא מודפס אחרי ש-ls מסתיים</button><button>הוא לעולם לא רץ</button><button>הוא מודפס לפני ls</button>
+<div class="why">exec מחליפה את כל תוכן התהליך ולא חוזרת.</div></div>
+<div class="mcq" data-a="2"><p>parent רץ בלולאה אינסופית, וה-child שלו הסתיים. מה המצב של ה-child?</p>
+<button>הוא נמחק מיד</button><button>הוא מאומץ על ידי init</button><button>הוא זומבי (defunct)</button>
+<div class="why">ה-parent עדיין חי ולא קרא wait, ולכן הרשומה של ה-child נשארת בטבלה.</div></div>
+</div>

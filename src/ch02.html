@@ -1,0 +1,66 @@
+<!-- id: sched | nav: תזמון | title: אלגוריתמי תזמון: FCFS עד Stride -->
+<p class="src">עמ' 17–25</p>
+<p><b>Job</b> הוא תהליך, <b>workload</b> הוא אוסף של jobs, ו-<b>scheduler</b> הוא האלגוריתם שמחליט מי ירוץ עכשיו. בפרק הזה מניחים מעבד אחד, ובהתחלה גם שזמני הריצה ידועים מראש.</p>
+<div class="key">
+<b>Turnaround</b> = T<sub>completion</sub> − T<sub>arrival</sub>: כמה זמן עבר מההגעה עד הסיום.<br>
+<b>Response</b> = T<sub>first run</sub> − T<sub>arrival</sub>: כמה זמן עבר עד ההרצה ה<b>ראשונה</b>. לא משנה לכמה חלקים התהליך התפצל אחר כך.
+</div>
+
+<h3>FCFS → SJF → SRTF</h3>
+<p><b>FCFS</b> מריץ לפי סדר ההגעה. A, B ו-C מגיעים ב-0, וכל אחד רץ 10, לכן הממוצע הוא (10+20+30)/3 = <b>20</b>. הבעיה היא <b>convoy effect</b>, ג'וב ארוך שמגיע ראשון:</p>
+<div class="gantt"><div class="gA" style="width:75%">A 0–60</div><div class="gB" style="width:12.5%">B</div><div class="gC" style="width:12.5%">C</div></div>
+<p>FCFS: (60+70+80)/3 = <b>70</b>. ב-<b>SJF</b>, שמריץ קודם את הג'וב הקצר: (10+20+80)/3 = <b>36.67</b>.</p>
+<div class="gantt"><div class="gB" style="width:12.5%">B</div><div class="gC" style="width:12.5%">C</div><div class="gA" style="width:75%">A 20–80</div></div>
+<p>SJF הוא <b>non-preemptive</b>, ולכן נכשל כש-A (60) מגיע ב-0, ו-B ו-C (10 כל אחד) מגיעים ב-10. ב-0 רק A קיים, אז הוא מתחיל ורץ עד הסוף: (60+60+70)/3 = <b>63.33</b>. <b>SRTF</b> הוא preemptive: כשמגיע ג'וב שנשאר לו פחות זמן, הוא מפסיק את הנוכחי:</p>
+<div class="gantt"><div class="gA" style="width:12.5%">A</div><div class="gB" style="width:12.5%">B</div><div class="gC" style="width:12.5%">C</div><div class="gA" style="width:62.5%">A 30–80</div></div>
+<p>(80+10+20)/3 = <b>36.67</b>, האופטימום מבחינת turnaround. זמני התגובה: A=0, B=0, C=10.</p>
+
+<h3>Round Robin</h3>
+<p>כל ג'וב רץ <b>quantum</b> אחד ואז עובר לסוף התור. לדוגמה: A, B ו-C, כל אחד צריך 5 שניות, וה-quantum הוא 1:</p>
+<div class="gantt"><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.67%">C</div><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.67%">C</div><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.67%">C</div><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.67%">C</div><div class="gA" style="width:6.67%">A</div><div class="gB" style="width:6.67%">B</div><div class="gC" style="width:6.66%">C</div></div>
+<p>Response: 0, 1, 2 (טוב). Turnaround: 13, 14, 15 (גרוע). Quantum קטן משפר את התגובה, אבל יותר context switches עולים יותר. Quantum גדול מקטין את התקורה, אבל התגובה איטית יותר. ההחלפה עולה גם בעקיפין, כי ה-cache וה-TLB מתקררים.</p>
+<div class="key"><b>Trade-off:</b> אלגוריתם שהוגן בחלוקת המעבד (RR) גרוע ב-turnaround. אלגוריתם שמנצח ב-turnaround (SJF/SRTF) גרוע ב-response.</div>
+
+<h3>שילוב I/O</h3>
+<p>A ו-B צריכים 30ms מעבד כל אחד, ו-A עושה I/O של 10ms אחרי כל 10ms ריצה. הפתרון: מתייחסים לכל פרץ CPU של A כאל <b>ג'וב נפרד</b> (A1, A2, A3). כך SRTF מריץ את B בזמן ש-A ממתין, ויש <b>overlap</b>:</p>
+<div class="gantt"><div class="gA" style="width:16.67%">A1</div><div class="gB" style="width:16.67%">B</div><div class="gA" style="width:16.67%">A2</div><div class="gB" style="width:16.67%">B</div><div class="gA" style="width:16.67%">A3</div><div class="gB" style="width:16.65%">B</div></div>
+<p>הכול מסתיים ב-60ms במקום 80ms.</p>
+
+<h3>MLFQ: כשלא יודעים כמה זמן ג'וב ירוץ</h3>
+<p>יש כמה תורים עם עדיפויות שונות. התזמון נקבע לפי <b>התור העליון שאינו ריק</b>, ובתוך תור מריצים RR. האלגוריתם <b>לומד מההתנהגות</b>: ג'וב שעושה הרבה I/O (אינטראקטיבי) נשאר למעלה, וג'וב שעסוק בעיקר בחישובים (CPU-bound) יורד למטה. העדיפויות האלה לא קשורות לעדיפות שהמשתמש קובע.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>חוק</th><th>תוכן</th></tr></thead><tbody>
+<tr><td>1</td><td>Priority(A) &gt; Priority(B) ⇒ A רץ</td></tr>
+<tr><td>2</td><td>עדיפות שווה ⇒ RR</td></tr>
+<tr><td>3</td><td>ג'וב חדש נכנס לתור העליון</td></tr>
+<tr><td>4</td><td>ג'וב שניצל את ה-<b>allotment</b> בתור הנוכחי, <b>במצטבר</b>, יורד תור. לא משנה כמה פעמים הוא ויתר על המעבד בדרך</td></tr>
+<tr><td>5</td><td>אחרי פרק זמן S: <b>priority boost</b>, כל הג'ובים עוברים לתור העליון</td></tr>
+</tbody></table></div>
+<div class="grid2">
+<div class="card"><h4>הבעיות בגרסה הראשונה</h4><p>(1) <b>הרעבה</b>: הרבה ג'ובים אינטראקטיביים תופסים את כל זמן המעבד. (2) <b>Gaming</b>: ג'וב מבצע I/O קצר רגע לפני שנגמר לו ה-quantum, וכך נשאר למעלה לנצח. (3) ג'וב שהפך עם הזמן לאינטראקטיבי לא עולה בחזרה.</p></div>
+<div class="card"><h4>מה פותר כל בעיה</h4><p>חוק 5 (boost) פותר את 1 ואת 3. חוק 4 (ספירה מצטברת) פותר את 2. <b>Tuning</b>: בתורים הגבוהים quantum קצר, ובתורים הנמוכים quantum ארוך.</p></div>
+</div>
+
+<h3>Proportional share</h3>
+<p>המטרה כאן היא <b>הוגנות</b>: שכל ג'וב יקבל אחוז מוגדר מזמן המעבד, בלי להתייחס ל-response או ל-turnaround.</p>
+<h4>Lottery</h4>
+<p>A מקבל 150 כרטיסים ו-B מקבל 50, ולכן בממוצע A מקבל 75% מהזמן ו-B מקבל 25%. בכל החלטה מגרילים כרטיס ועוברים על הרשימה עם מונה מצטבר. בדוגמה: A(1), B(1), C(100), D(200), E(100). אם יצא הכרטיס 120: אחרי A המונה הוא 1, אחרי B הוא 2, אחרי C הוא 102, ואחרי D הוא 302 ≥ 120, לכן <b>D</b> רץ.</p>
+<p>ההוגנות נמדדת כיחס בין זמני הסיום של שני ג'ובים זהים. ככל שהיחס קרוב יותר ל-1 ההוגנות טובה יותר, והיא משתפרת ככל ש<b>הג'ובים ארוכים יותר</b> (חוק המספרים הגדולים). מנגנונים נוספים: <b>ticket transfer</b> (ג'וב מעביר כרטיסים לג'וב אחר) ו-<b>ticket inflation</b> (ג'וב מגדיל זמנית את מספר הכרטיסים שלו).</p>
+<h4>Stride: גרסה דטרמיניסטית</h4>
+<p>stride = L / tickets. בכל החלטה מריצים את הג'וב עם ה-<b>pass הקטן ביותר</b>, ומוסיפים ל-pass שלו את ה-stride שלו. בדוגמה A, B ו-C מקבלים 100, 50 ו-250 כרטיסים, ועם L=10,000 ה-strides הם 100, 200 ו-40.</p>
+<div class="scroll"><table><thead><tr><th>A pass</th><th>B pass</th><th>C pass</th><th>רץ</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>A</td></tr><tr><td>100</td><td>0</td><td>0</td><td>B</td></tr><tr><td>100</td><td>200</td><td>0</td><td>C</td></tr><tr><td>100</td><td>200</td><td>40</td><td>C</td></tr><tr><td>100</td><td>200</td><td>80</td><td>C</td></tr><tr><td>100</td><td>200</td><td>120</td><td>A</td></tr><tr><td>200</td><td>200</td><td>120</td><td>C</td></tr><tr><td>200</td><td>200</td><td>160</td><td>C</td></tr><tr><td>200</td><td>200</td><td>200</td><td>…</td></tr>
+</tbody></table></div>
+<div class="trap"><b>Lottery לעומת Stride:</b> stride מדויק גם על טווח קצר, אבל הוא מחזיק <b>מצב גלובלי</b>. אם ג'וב חדש מצטרף עם pass=0, הוא ישלוט במעבד לתקופה ארוכה. ב-lottery אין מצב גלובלי, ולכן קל להוסיף ג'ובים.</div>
+
+<div class="practice">
+<details class="q"><summary>A, B ו-C מגיעים בזמן 0 וזמני הריצה שלהם 30, 10 ו-20. חשבו את ה-turnaround וה-response הממוצעים ב-FCFS (לפי הסדר A, B, C), ב-SJF וב-RR עם quantum=10.</summary><div class="ans">
+<p><b>FCFS:</b> הסיומים ב-30, 40 ו-60, אז turnaround = (30+40+60)/3 = 43.3. Response = (0+30+40)/3 = 23.3.</p>
+<p><b>SJF</b> (הסדר B, C, A): הסיומים ב-10, 30 ו-60, אז turnaround = 33.3. Response = (0+10+30)/3 = 13.3.</p>
+<p><b>RR(10):</b> הסדר A B C A C A. B מסיים ב-20, C ב-50 ו-A ב-60, אז turnaround = (60+20+50)/3 = 43.3. Response = (0+10+20)/3 = 10.</p></div></details>
+<div class="mcq" data-a="2"><p>תהליך מבצע I/O קצר אחרי 99% מכל quantum. איזה חוק של MLFQ מונע ממנו להישאר בתור העליון?</p>
+<button>Priority boost</button><button>RR בתוך התור</button><button>ספירה מצטברת של ה-allotment</button>
+<div class="why">חוק 4: הזמן נספר במצטבר, בלי קשר לכמה פעמים הג'וב ויתר על המעבד.</div></div>
+<div class="mcq" data-a="0"><p>באיזו מערכת lottery הוגן יותר?</p>
+<button>כשהג'ובים ארוכים</button><button>כשהג'ובים קצרים</button><button>אין הבדל</button>
+<div class="why">ככל שיש יותר הגרלות, החלוקה בפועל מתקרבת לחלוקה המצופה.</div></div>
+</div>

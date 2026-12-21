@@ -1,0 +1,83 @@
+<!-- id: spinlocks | nav: ביצועי מנעולים | title: ביצועי מנעולים: cache, TTAS ומנעולי תור -->
+<p class="src">עמ' 99–107</p>
+<p><b>הניסוי:</b> n חוטים מגדילים מונה משותף מיליון פעמים בסך הכול, וכל הגדלה מוקפת ב-lock ו-unlock. בגלל המנעול הקוד הוא למעשה 100% סדרתי, ולכן במקרה האידיאלי <b>הזמן לא משתנה</b> עם מספר החוטים. בפועל, עם TAS הזמן <b>עולה</b> ככל שמוסיפים חוטים (תעלומה 1). TTAS עושה לוגית בדיוק את אותו הדבר, אבל מהיר יותר (תעלומה 2). כדי להסביר את שתיהן צריך להבין cache.</p>
+
+<h3>Bus ו-cache</h3>
+<p>לכל מעבד יש cache. כל המעבדים מחוברים ל-<b>bus</b> משותף שעליו עוברת <b>הודעה אחת בכל רגע</b>, וכולם מאזינים לו. כשיש cache miss, המעבד שולח <code>load x</code>, ומי שמחזיק את x (הזיכרון, או מעבד אחר שיש לו עותק) עונה.</p>
+<div class="grid2">
+<div class="card"><h4>Write-through</h4><p>כל כתיבה מתפרסמת על ה-bus. זה פשוט ותמיד עקבי, אבל ה-bus מוצף, כי רוב הכתיבות הן למשתנים פרטיים שאף אחד אחר לא צריך.</p></div>
+<div class="card"><h4>Write-back + invalidate</h4><p>לפני כתיבה המעבד שולח <b>invalidate</b>, וכל השאר זורקים את העותק שלהם. מעכשיו הוא היחיד שמחזיק את הערך, ויכול לכתוב כמה פעמים שירצה בלי עוד הודעות. 100 כתיבות עולות הודעה אחת במקום 100.</p></div>
+</div>
+
+<h3>הפתרון לתעלומות</h3>
+<pre><code>// TTAS
+void lock() {
+  while (true) {
+    while (state) {}                       // spin על העותק ב-cache שלי (קריאה בלבד)
+    if (!testAndSet(&amp;state, true)) return; // מנסים לתפוס רק כשנראה פנוי
+  }
+}</code></pre>
+<ul>
+<li><b>TAS</b>: ‏test-and-set היא <b>כתיבה</b>. כל ניסיון כושל שולח invalidate, וה-bus מוצף כל הזמן. כשמחזיק המנעול רוצה לשחרר אותו (שזו גם כתיבה), הוא צריך לחכות בתור ל-bus מאחורי כל המתחרים, ולכן הקטע הקריטי מתארך לכולם.</li>
+<li><b>TTAS</b>: בזמן ההמתנה כל חוט רק קורא מה-cache שלו (cache hit), בלי תעבורה על ה-bus. אבל בכל שחרור יש <b>invalidation storm</b>: כולם מקבלים cache miss, כולם קוראים, כולם מנסים TAS, ושוב יש invalidates. רק אחד מצליח, והשאר חוזרים לחכות.</li>
+</ul>
+
+<h3>Exponential backoff</h3>
+<pre><code>void lock() {
+  int delay = MIN_DELAY;
+  while (1) {
+    while (state) {}
+    if (!getAndSet(&amp;state, true)) return;
+    sleep(random() % delay);              // נכשלתי, כלומר יש עומס, אז מחכה זמן אקראי
+    if (delay &lt; MAX_DELAY) delay = 2 * delay;
+  }
+}</code></pre>
+<p>כמעט מגיע לביצועים האידיאליים, פשוט למימוש וחסכוני בזיכרון. <b>החיסרון:</b> צריך לכוונן את MIN_DELAY ו-MAX_DELAY לכל מכונה ולכל עומס.</p>
+
+<h3>מנעולי תור: כל חוט מחכה על תא משלו</h3>
+<div class="grid2">
+<div class="card"><h4>Anderson queue lock</h4>
+<p>מערך של דגלים: <code>flags[0]=true</code> וכל השאר false. חוט שמגיע עושה <code>my = FetchAndAdd(&amp;next)</code> ומחכה על <code>flags[my]</code>. בשחרור הוא כותב <code>flags[my]=false</code> ו-<code>flags[my+1]=true</code>.</p>
+<p>כל שחרור גורם ל-<b>invalidate אחד בלבד</b>, הביצועים כמעט קבועים בכל מספר חוטים, ויש הוגנות FCFS.</p>
+<p><b>החיסרון הוא זיכרון:</b> המערך בגודל של מספר החוטים המקסימלי, וכל תא צריך לשבת ב<b>שורת cache נפרדת</b> (בערך 128B). סך הכול <b>N·L</b>.</p></div>
+<div class="card"><h4>CLH lock</h4>
+<p>חוט שמגיע מקצה צומת עם <code>true</code> ("אני מחכה או מחזיק"), עושה <b>swap</b> אטומי עם <code>tail</code>, ומחכה על הצומת של <b>קודמו</b> עד שהוא הופך ל-false. בשחרור הוא כותב false בצומת שלו.</p>
+<p>כך נוצרת רשימה מקושרת מרומזת. הזיכרון דינמי: <b>N+L</b>. גם כאן יש FCFS.</p>
+<p>החיסרון: לא מתאים ל-NUMA.</p></div>
+</div>
+<div class="trap"><b>מלכודת:</b> ב-<b>Anderson</b> הערך <code>true</code> אומר "מותר לך להיכנס". ב-<b>CLH</b> הערך <code>false</code> אומר שהמנעול פנוי.</div>
+<p><b>Abortable locks</b> (trylock, timedlock): ב-TAS, TTAS ו-backoff אפשר פשוט להפסיק לחכות. במנעול תור זה בעייתי, כי חוט שעזב את התור לא יעביר את התור לבא אחריו. זו הבעיה המרכזית שנשארה פתוחה.</p>
+
+<h3>איזה מנעול לבחור?</h3>
+<ul>
+<li>מעט תחרות → <b>Backoff</b>. מנעול תור לא ישפר כאן כלום.</li>
+<li>הרבה תחרות, הרבה מעבדים והרבה עומס על ה-bus → <b>CLH</b>.</li>
+<li>צריך אפשרות לוותר על ההמתנה → <b>abortable</b>, לא מנעול תור.</li>
+<li>pthread mutex של לינוקס מנסה להיות טוב בכל המקרים, ולכן הוא אף פעם לא הכי טוב במקרה מסוים.</li>
+</ul>
+
+<h3>טבלת כל המנעולים</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>מנעול</th><th>מניעה הדדית</th><th>Deadlock-free</th><th>הוגנות</th><th>הערה</th></tr></thead>
+<tbody>
+<tr><td>דגל יחיד</td><td>✗</td><td>–</td><td>–</td><td>הבדיקה וההרמה לא אטומיות</td></tr>
+<tr><td>דגל לכל חוט</td><td>✓</td><td>✗</td><td>✗</td><td>שניהם מרימים ואז deadlock</td></tr>
+<tr><td>turn בלבד</td><td>✓</td><td>✗</td><td>–</td><td>מחייב כניסה לסירוגין</td></tr>
+<tr><td>Peterson</td><td>✓</td><td>✓</td><td>✓</td><td>n תאי זיכרון</td></tr>
+<tr><td>TAS / CAS</td><td>✓</td><td>✓</td><td>✗</td><td>invalidate בכל ניסיון</td></tr>
+<tr><td>Ticket</td><td>✓</td><td>✓</td><td>✓</td><td>כולם מחכים על אותו turn</td></tr>
+<tr><td>TTAS</td><td>✓</td><td>✓</td><td>✗</td><td>invalidation storm בכל שחרור</td></tr>
+<tr><td>Backoff</td><td>✓</td><td>✓</td><td>✗</td><td>צריך כוונון</td></tr>
+<tr><td>Anderson</td><td>✓</td><td>✓</td><td>✓ FCFS</td><td>זיכרון N·L</td></tr>
+<tr><td>CLH</td><td>✓</td><td>✓</td><td>✓ FCFS</td><td>זיכרון N+L, בעיה ב-NUMA</td></tr>
+<tr><td>pthread mutex</td><td>✓</td><td>✓</td><td>✓</td><td>היברידי: spin ואז futex</td></tr>
+</tbody></table></div>
+
+<div class="practice">
+<div class="mcq" data-a="1"><p>למה TTAS מהיר מ-TAS למרות שהם שקולים לוגית?</p>
+<button>כי הוא הוגן</button><button>כי בזמן ההמתנה הוא רק קורא מה-cache, בלי invalidates על ה-bus</button><button>כי הוא משתמש ב-futex</button>
+<div class="why">ב-TAS כל ניסיון הוא כתיבה, וכל כתיבה מציפה את ה-bus.</div></div>
+<div class="mcq" data-a="0"><p>מה היתרון של CLH על Anderson?</p>
+<button>זיכרון N+L במקום N·L</button><button>מהיר יותר ב-NUMA</button><button>אפשר לבטל המתנה בקלות</button>
+<div class="why">ב-CLH יש צומת אחד לכל חוט שמחכה, במקום מערך קבוע לכל מנעול.</div></div>
+</div>

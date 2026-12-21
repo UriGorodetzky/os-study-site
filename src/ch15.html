@@ -1,0 +1,64 @@
+<!-- id: io | nav: I/O ודיסקים | title: התקני I/O, דיסק קשיח ותזמון דיסק -->
+<p class="src">עמ' 139–151</p>
+
+<h3>התקן קנוני ופרוטוקול</h3>
+<p>CPU ו-RAM מחוברים ב-memory bus, שהוא המהיר ביותר. אחריו בא ה-general I/O bus (PCI), ואחריו ה-peripheral bus (SATA, USB). ככל שה-bus רחוק יותר מהמעבד הוא איטי יותר, אבל גם ההתקנים שמחוברים אליו איטיים. כלפי חוץ, ההתקן חושף <b>3 רגיסטרים</b>: <b>status</b> (עסוק או פנוי), <b>command</b> (מה לבצע) ו-<b>data</b> (הנתונים).</p>
+<pre><code>while (STATUS == BUSY) ;       // polling
+write DATA                     // PIO: המעבד עצמו מעתיק את הנתונים
+write COMMAND                  // ההתקן מתחיל לעבוד
+while (STATUS == BUSY) ;       // מחכים שיסיים</code></pre>
+<div class="scroll"><table class="stack"><thead><tr><th>שיפור</th><th>מה הוא פותר</th><th>מחיר או חיסרון</th></tr></thead><tbody>
+<tr><td><b>Interrupts</b></td><td>במקום polling התהליך נחסם, ובינתיים רץ תהליך אחר. ההתקן מודיע בפסיקה כשהוא מסיים</td><td>כל פסיקה עולה context switch. בהתקן מהיר מאוד עדיף polling, ושטף של פסיקות יכול לגרום ל-<b>livelock</b>. הפתרון: <b>two-phased</b>, כלומר polling קצר ואם לא הספיק עוברים לפסיקה</td></tr>
+<tr><td><b>DMA</b></td><td>המעבד לא מעתיק בעצמו. נותנים ל-DMA כתובת ב-RAM, כמות ויעד, והוא מטפל גם בהעברה גדולה ושולח פסיקה רק בסוף</td><td>צריך רכיב חומרה נוסף</td></tr>
+<tr><td><b>in/out</b></td><td>פקודות מכונה <b>מיוחסות</b> שמדברות עם התקן</td><td>עובדות רק ב-kernel mode, ולכן מהמשתמש כל גישה היא קריאת מערכת</td></tr>
+<tr><td><b>Memory-mapped I/O</b></td><td>ממפים את ההתקן או קובץ לאזור בזיכרון, ואז ניגשים אליו כמו למערך, בלי syscall בכל גישה (למשל mmap)</td><td>מערכת ההפעלה ממפה רק דברים שמותר למשתמש לגשת אליהם</td></tr>
+</tbody></table></div>
+<p><b>Device driver</b> מממש ממשק אחיד מול התקן מסוים ורץ ב-kernel mode. בלינוקס בערך 70% מהקוד הם דרייברים, והם המקור העיקרי לבאגים.</p>
+
+<h3>מבנה הדיסק</h3>
+<p>מבחינת מערכת ההפעלה הדיסק הוא מערך של <b>סקטורים בגודל 512B</b>. אטומיות מובטחת רק לסקטור אחד. כתיבה של כמה סקטורים יכולה להיכתב רק בחלקה (<b>torn write</b>), ואין התחייבות לסדר. המונחים: platter (צלחת), surface (משטח, שניים לכל צלחת), spindle (ציר), track (מסילה), cylinder (אותה מסילה בכל המשטחים), sector, ו-head על arm. בין הסקטורים יש servo burst שבעזרתו הראש מכייל את המיקום שלו.</p>
+<div class="key"><b>T<sub>I/O</sub> = T<sub>seek</sub> + T<sub>rotation</sub> + T<sub>transfer</sub></b> &nbsp;·&nbsp; <b>R<sub>I/O</sub> = Size / T<sub>I/O</sub></b><br>
+seek לוקח 4–10ms (כולל settling של 0.5–2ms). ממוצע rotation הוא <b>חצי סיבוב</b>: ב-7200 RPM, 60/7200 = 8.3ms לסיבוב, כלומר בממוצע 4.15ms. ב-15000 RPM זה 4ms לסיבוב, כלומר בממוצע 2ms.</div>
+
+<h4>Cheetah מול Barracuda</h4>
+<div class="scroll"><table><thead><tr><th></th><th>Cheetah 15K</th><th>Barracuda</th></tr></thead><tbody>
+<tr><td>RPM, avg seek, max transfer</td><td>15,000 · 4ms · 125MB/s</td><td>7,200 · 9ms · 105MB/s</td></tr>
+<tr><td>T<sub>rotation</sub> (ממוצע)</td><td>2ms</td><td>4.2ms</td></tr>
+<tr><td>transfer של 4KB</td><td>≈30µs</td><td>≈38µs</td></tr>
+<tr><td>transfer של 100MB</td><td>800ms</td><td>950ms</td></tr>
+<tr><td><b>קצב אקראי (4KB)</b></td><td>4KB/6ms ≈ <b>0.66MB/s</b></td><td>4KB/13.2ms ≈ <b>0.31MB/s</b></td></tr>
+<tr><td><b>קצב סדרתי (100MB)</b></td><td>100MB/806ms ≈ <b>125MB/s</b></td><td>100MB/960ms ≈ <b>105MB/s</b></td></tr>
+</tbody></table></div>
+<div class="bar"><span>Cheetah סדרתי</span><i style="width:62%"></i>125</div>
+<div class="bar"><span>Cheetah אקראי</span><i style="width:0.5%"></i>0.66</div>
+<div class="trap"><b>מלכודת:</b> בגישה אקראית ה-transfer זניח, ו-seek ו-rotation הם כמעט כל הזמן. בגישה סדרתית משלמים seek ו-rotation פעם אחת בלבד. הפער הוא בערך פי 200.</div>
+<details class="q"><summary>מה הזמן להעביר 512 בתים בקצב של 100MB/s? ומה הקצב האפקטיבי אם T<sub>I/O</sub> = 10ms?</summary><div class="ans">512 · 1000 / (100 · 1024²) ms ≈ 5µs, כלומר זניח. הקצב האפקטיבי הוא 512B / 0.01s = 51,200 B/s ≈ 0.049MB/s.</div></details>
+
+<h3>שיפורים בתוך הדיסק</h3>
+<ul>
+<li><b>Track skew</b>: הסקטורים במסילה הבאה מוזזים קצת, כך שאחרי seek למסילה הבאה הסקטור העוקב מגיע בדיוק בזמן ולא צריך לחכות סיבוב שלם.</li>
+<li><b>Multi-zone</b>: במסילות החיצוניות יש יותר סקטורים.</li>
+<li><b>Track buffer (cache)</b>: בזמן שהראש מחכה לסיבוב, הדיסק קורא את מה שעובר מתחתיו (read-ahead).</li>
+<li><b>Write-through</b> כותב מיד. <b>Write-back</b> אוסף כתיבות ומהיר יותר, אבל הסדר לא מובטח ונתונים יכולים לאבד בנפילת מתח.</li>
+</ul>
+
+<h3>תזמון דיסק</h3>
+<p>בניגוד לתזמון תהליכים, כאן <b>אפשר לדעת כמה זמן תיקח כל בקשה</b>. אבל רק הדיסק יודע את זה, כי מערכת ההפעלה לא מכירה את הגיאומטריה שלו.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>אלגוריתם</th><th>רעיון</th><th>הערות</th></tr></thead><tbody>
+<tr><td>FCFS</td><td>לפי סדר ההגעה</td><td>300001, 700001, 300002… לוקח כ-60ms. אם ממיינים, 20ms</td></tr>
+<tr><td>SSTF</td><td>הבקשה הקרובה ביותר (לפי מספר הסקטור)</td><td>מערכת ההפעלה יכולה לממש אותו. <b>הרעבה</b></td></tr>
+<tr><td>SPTF</td><td>זמן ה-positioning הקצר ביותר (seek + rotation)</td><td>רק <b>בתוך הדיסק</b>. מטפל בקבוצה של בקשות ואז עובר לקבוצה הבאה, ולכן אין הרעבה</td></tr>
+<tr><td>SCAN (מעלית)</td><td>sweep בכיוון אחד, אחר כך בכיוון ההפוך</td><td>בקשות באמצע הדיסק מקבלות יחס מועדף</td></tr>
+<tr><td>F-SCAN</td><td>בקשות שמגיעות בזמן sweep מחכות ל-sweep הבא</td><td>מונע הרעבה של בקשות רחוקות</td></tr>
+<tr><td>C-SCAN</td><td>מטפל רק בדרך למעלה, וחוזר להתחלה בלי לטפל בכלום</td><td>הוגן לכל המיקומים</td></tr>
+</tbody></table></div>
+<div class="trap"><b>מלכודת:</b> הראש בסקטור 30, ויש בקשות ל-16 ול-8. איזו קודם? זה תלוי אם seek קצר מ-rotation, ובדיסקים מודרניים שניהם בערך באותו סדר גודל. מערכת ההפעלה לא יכולה לדעת, ולכן היא שולחת לדיסק קבוצת בקשות והוא מסדר אותן. מערכת ההפעלה כן <b>ממזגת</b> בקשות סמוכות (33 ו-34 הופכות לבקשה אחת). בגלל זה קיים <code>flush</code>.</div>
+
+<div class="practice">
+<div class="mcq" data-a="1"><p>למה SPTF ממומש בתוך הדיסק ולא במערכת ההפעלה?</p>
+<button>כי הוא דורש פסיקות</button><button>כי רק הדיסק מכיר את הגיאומטריה ואת המיקום של הראש</button><button>כי הוא גורם להרעבה</button>
+<div class="why">מערכת ההפעלה רואה רק מספרי סקטורים.</div></div>
+<div class="mcq" data-a="0"><p>מתי עדיף polling על פני interrupts?</p>
+<button>כשההתקן מהיר מאוד</button><button>כשההתקן איטי מאוד</button><button>תמיד</button>
+<div class="why">פסיקה עולה context switch, וכשההתקן מהיר זה יקר יותר מלחכות.</div></div>
+</div>

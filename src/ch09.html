@@ -1,0 +1,90 @@
+<!-- id: locks | nav: מנעולים | title: Race conditions ומנעולים -->
+<p class="src">עמ' 84–98</p>
+
+<h3>למה counter++ נשבר</h3>
+<p>שני חוטים מגדילים את המונה 10<sup>7</sup> פעמים כל אחד, ובכל הרצה יוצאת תוצאה אחרת (10363017, 10734008…). הסיבה: <code>counter++</code> הוא <b>3 פקודות מכונה</b>, load לרגיסטר, הוספה ו-store, ו-context switch יכול לקרות בין כל שתיים מהן:</p>
+<pre><code>T1: load  counter→r (6)
+T2: load  counter→r (6)
+T1: r=7 ; store → counter=7
+T2: r=7 ; store → counter=7      // הגדלה אחת אבדה</code></pre>
+<p>אותו דבר קורה עם הכנסה למערך (<code>slot=next; arr[slot]=v; next++</code>), ששני חוטים יכולים לקבל בה את אותו תא, ועם הכנסה לראש רשימה מקושרת (<code>item->next=head; head=item</code>), שבה איבר אחד "נעלם".</p>
+<div class="key"><b>מתי צריך לחשוש מבעיית סנכרון?</b> כשמתקיימים <b>כל השלושה</b>: (1) הקוד רץ ביותר מחוט אחד, (2) כל החוטים ניגשים לאותו משאב, (3) לפחות אחד מהם <b>כותב</b> אליו. קטע כזה נקרא <b>קטע קריטי</b>. כשהתוצאה תלויה בתזמון, זה <b>race condition</b>.</div>
+<div class="trap"><b>מלכודת:</b> חוטים מבצעים <b>פקודות מכונה</b>, לא שורות C. מה שנראה כשורה אחת יכול להיות כמה פקודות.</div>
+
+<h3>שלוש התכונות של מנעול</h3>
+<ol class="steps">
+<li><b>מניעה הדדית</b>: בכל רגע יש לכל היותר חוט אחד בקטע הקריטי.</li>
+<li><b>Deadlock freedom</b>: אם מישהו מנסה לתפוס את המנעול, <b>מישהו</b> (לא בהכרח הוא) יצליח.</li>
+<li><b>הוגנות (starvation freedom)</b>: <b>כל</b> חוט שמנסה לתפוס את המנעול יצליח בסוף. הוגנות גוררת deadlock freedom, אבל לא להפך.</li>
+</ol>
+<p>Lock הוא חוסם (blocking), ורק חוט אחד מחזיק במנעול בכל רגע. כדאי שהקטע שבין lock ל-unlock יהיה <b>מינימלי</b>.</p>
+
+<h3>ניסיונות מימוש</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>ניסיון</th><th>קוד (חוט A)</th><th>מה נשבר</th></tr></thead>
+<tbody>
+<tr><td>ביטול פסיקות</td><td><code>disable(); CS; enable();</code></td><td>נותן לתהליך משתמש כוח מסוכן (לולאה אינסופית תוקעת את המחשב), חוסם את כולם גם כשאין קשר, פסיקות של I/O הולכות לאיבוד, <b>ולא עובד בכמה מעבדים</b>. מערכת ההפעלה עצמה כן משתמשת בזה לקטעים קצרים מאוד.</td></tr>
+<tr><td>דגל יחיד</td><td><code>while(flag==1); flag=1;</code></td><td>הבדיקה וההרמה הן שתי פעולות נפרדות, ושני החוטים יכולים לעבור את הבדיקה לפני שמישהו הרים. <b>אין מניעה הדדית</b>.</td></tr>
+<tr><td>דגל לכל חוט</td><td><code>flag_A=1; while(flag_B==1);</code></td><td>שניהם מרימים דגל ואז שניהם מחכים. <b>Deadlock</b>.</td></tr>
+<tr><td>turn בלבד</td><td><code>while(turn!=A); CS; turn=B;</code></td><td>מחייב כניסה לסירוגין. אם B לא מעוניין להיכנס, A מחכה לנצח ליד מנעול פנוי. <b>אין deadlock freedom</b>.</td></tr>
+<tr><td><b>Peterson</b></td><td>דגלים ו-turn ביחד</td><td>✓ כל שלוש התכונות. אבל עם load ו-store בלבד <b>צריך לפחות n תאי זיכרון ל-n חוטים</b>.</td></tr>
+</tbody></table></div>
+<pre><code>// Peterson, חוט A
+flag_A = 1;  turn = B;                       // אני מעוניין, אבל מוותר לך
+while (flag_B == 1 &amp;&amp; turn == B) ;           // מחכה רק אם גם B מעוניין וגם התור שלו
+/* critical section */
+flag_A = 0;</code></pre>
+
+<h3>פעולות אטומיות בחומרה</h3>
+<pre><code>int TestAndSet(int *p, int new)          { int old=*p; *p=new; return old; }
+int CompareAndSwap(int *p,int exp,int new){ int o=*p; if(o==exp) *p=new; return o; }
+int FetchAndAdd(int *p)                  { int old=*p; *p=old+1; return old; }
+// כל אחת מהן מתבצעת כפקודת מכונה אחת, אטומית</code></pre>
+<p>הקוד למעלה הוא "sequential specification": הוא מתאר מה הפקודה עושה, אבל החומרה מבצעת אותה בבת אחת, בלי אפשרות להפריע באמצע. <code>__sync_fetch_and_add(&amp;counter,1)</code> פותר לבד את בעיית המונה. פעולות אטומיות יקרות יותר מפעולות רגילות, ולכן משתמשים בהן רק כשצריך.</p>
+<div class="grid2">
+<div class="card"><h4>TAS / CAS lock</h4><pre><code>while (TestAndSet(&amp;flag, 1)) ;
+/* CS */
+flag = 0;
+// או: while (CompareAndSwap(&amp;flag,0,1)) ;</code></pre><p>✓ מניעה הדדית ✓ deadlock freedom ✗ <b>הוגנות</b>: חוט אחד יכול לתפוס שוב ושוב.</p></div>
+<div class="card"><h4>Ticket lock</h4><pre><code>int my = FetchAndAdd(&amp;ticket);
+while (turn != my) ;
+/* CS */
+turn = turn + 1;</code></pre><p>כמו מספר בתור בקופת חולים. ✓✓✓, כולל <b>הוגנות FIFO</b>.</p></div>
+</div>
+
+<h3>Spinning, yield ו-futex</h3>
+<p>כשהחוט שמחזיק במנעול לא רץ, כל שאר החוטים "מסתובבים" ומבזבזים quantum שלם כל אחד.</p>
+<ul>
+<li><b>yield()</b>: החוט מוותר על המעבד ועובר מ-running ל-ready. זה עוזר, אבל עם 100 חוטים עדיין יכולים להיות 99 context switches עד שהמחזיק ירוץ.</li>
+<li><b>futex_wait(addr, expected)</b>: אם <code>*addr == expected</code> (בדיקה אטומית), החוט עובר ל-<b>blocked</b> ולא מתוזמן. <b>futex_wake(addr)</b> מעיר חוט אחד שישן על הכתובת הזו.</li>
+<li><b>מנעול היברידי</b>: spinning קצר (למשל 50 ניסיונות), ואם לא הצליח הולכים לישון עם futex. כדאי כשהקטע הקריטי קצר ויש כמה מעבדים. כך עובד המנעול של לינוקס.</li>
+</ul>
+<p><b>Coarse-grained</b> הוא מנעול אחד גדול לכל המבנה. <b>Fine-grained</b> הוא כמה מנעולים, למשל אחד לראש הרשימה ואחד לזנב, כדי שפעולות שלא מתנגשות ירוצו במקביל.</p>
+
+<h3>pthread mutex</h3>
+<pre><code>pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;   // או pthread_mutex_init(&amp;lock, NULL)
+pthread_mutex_lock(&amp;lock);      // חוסם עד שתופס. מחזיר 0 בהצלחה, ועלול להיכשל!
+counter = counter + 1;
+pthread_mutex_unlock(&amp;lock);
+pthread_mutex_trylock(&amp;lock);   // ניסיון אחד, לא חוסם
+pthread_mutex_timedlock(&amp;lock, &amp;abs_timeout);
+pthread_mutex_destroy(&amp;lock);</code></pre>
+<div class="trap"><b>מלכודת:</b> מנעול הוא מוסכמה לוגית בלבד, הוא לא "מגן על המשתנה". אם פונקציה אחרת ניגשת ל-counter בלי לנעול, המנעול לא עוזר. כמו כן, lock ו-unlock יכולים להיכשל, ולכן צריך לבדוק את ערך ההחזרה.</div>
+
+<h3>חוק אמדל</h3>
+<div class="key"><b>Speedup = 1 / ((1−p) + p/n)</b> &nbsp;·&nbsp; p הוא החלק שאפשר להריץ במקביל, ו-n הוא מספר המעבדים.</div>
+<div class="bar"><span>p=0.6 (n=10)</span><i style="width:21.7%"></i>2.17</div>
+<div class="bar"><span>p=0.8</span><i style="width:35.7%"></i>3.57</div>
+<div class="bar"><span>p=0.9</span><i style="width:52.6%"></i>5.26</div>
+<div class="bar"><span>p=0.99</span><i style="width:91.7%"></i>9.17</div>
+<p>גם קטע סדרתי קטן, למשל קטע קריטי שמוגן במנעול, מגביל מאוד את ה-speedup. בגלל זה הביצועים של המנעול עצמו חשובים.</p>
+
+<div class="practice">
+<details class="q"><summary>8 מעבדים, ו-75% מהקוד מקבילי. מה ה-speedup? מה הגבול כש-n שואף לאינסוף?</summary><div class="ans">1 / (0.25 + 0.75/8) = 1 / (0.25 + 0.09375) = 1/0.34375 ≈ <b>2.91</b>. כש-n שואף לאינסוף: 1/(1−p) = 1/0.25 = <b>4</b>.</div></details>
+<div class="mcq" data-a="2"><p>איזה מנעול מקיים הוגנות?</p>
+<button>TAS lock</button><button>CAS lock</button><button>Ticket lock</button><button>מנעול עם דגל לכל חוט</button>
+<div class="why">ב-ticket lock כל חוט מקבל מספר בתור, ונכנסים לפי הסדר (FIFO).</div></div>
+<div class="mcq" data-a="1"><p>למה ביטול פסיקות לא מספיק כמנעול במחשב מרובה מעבדים?</p>
+<button>כי זו פעולה מיוחסת</button><button>כי חוטים על מעבדים אחרים ממשיכים לרוץ</button><button>כי זה איטי</button>
+<div class="why">ביטול פסיקות משפיע רק על המעבד הנוכחי.</div></div>
+</div>
